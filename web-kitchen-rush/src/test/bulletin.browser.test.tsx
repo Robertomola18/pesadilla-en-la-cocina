@@ -37,8 +37,8 @@ it.each([320, 390, 768, 1440])('fits the reading dialog and touch target at %ipx
 
 it('dibuja un real lienzo pantalla con distinto cuenta, estado y anuncio contenido', () => {
   const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 640; const ctx = canvas.getContext('2d')!;
-  const e = new RestaurantEngine(); const data = readBulletin(e.state, false); paintBulletin(ctx, data, 0); const primera = canvas.toDataURL();
-  paintBulletin(ctx, data, 1); expect(canvas.toDataURL()).not.toBe(primera);
-  paintBulletin(ctx, { ...data, guests: 9 }, 0); expect(canvas.toDataURL()).not.toBe(primera);
+  const e = new RestaurantEngine(); const data = readBulletin(e.state, false); paintBulletin(ctx, data, 0); const first = canvas.toDataURL();
+  paintBulletin(ctx, data, 1); expect(canvas.toDataURL()).not.toBe(first);
+  paintBulletin(ctx, { ...data, guests: 9 }, 0); expect(canvas.toDataURL()).not.toBe(first);
   expect(Array.from(ctx.getImageData(48, 243, 1, 1).data)).toEqual([255, 242, 215, 255]);
 });

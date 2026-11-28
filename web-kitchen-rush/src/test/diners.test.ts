@@ -76,7 +76,7 @@ describe('limitado sentarse y movimiento', () => {
     room.serve(1, 12); room.miss(2, 12);
     for (let t = 12.02; t < 35; t += .02) {
       room.update(.02, t, orders);
-      const plazas = room.guests.flatMap(g => g.seat === null ? [] : [g.seat]); expect(new Set(plazas).size).toBe(plazas.length);
+      const seats = room.guests.flatMap(g => g.seat === null ? [] : [g.seat]); expect(new Set(seats).size).toBe(seats.length);
       expect(room.guests.filter(g => g.stage !== 'queued').length).toBeLessThanOrEqual(MAX_VISIBLE_GUESTS);
       for (const g of room.guests) { expect(g.z).toBeLessThan(-4.3); expect(Number.isFinite(g.yaw)).toBe(true); }
     }

@@ -17,7 +17,7 @@ it.each([320, 390, 1280])('opens daily challenges at %spx without overflow or pa
   await page.viewport(width, 800); const screen = await render(<ManagementGame />);
   await screen.getByRole('button', { name: 'Ver desafíos diarios' }).click();
   await expect.element(screen.getByRole('region', { name: 'Day 1 challenges' })).toHaveTextContent('Open the restaurant');
-  await screen.getByRole('button', { name: /Abrir restaurante/ }).click();
+  await screen.getByRole('button', { name: /Open restaurant/ }).click();
   await screen.getByRole('button', { name: 'Ver desafíos diarios' }).click();
   const board = screen.getByRole('region', { name: 'Day 1 challenges' });
   for (const c of restaurant.state.dailyChallenges) {

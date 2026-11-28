@@ -26,7 +26,7 @@ beforeEach(() => {
 afterEach(() => { audio.dispose(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 describe('tráfico audio ciclo de vida', () => {
   it('carga individual tras un gesto, comparte decodificado búferes, y mantiene exactamente seis motor fuentes', async () => {
-    frame(); expect(fetch).not.toHaveBeenCalled(); expect(audio.inspect().desbloqueado).toBe(false);
+    frame(); expect(fetch).not.toHaveBeenCalled(); expect(audio.inspect().unlocked).toBe(false);
     await unlock(); expect(fetch).toHaveBeenCalledTimes(2); expect(context.sources).toHaveLength(6);
     for (let i = 0; i < 50; i++) frame();
     events.dispatchEvent(new Event('keydown')); expect(context.sources).toHaveLength(6); expect(fetch).toHaveBeenCalledTimes(2);

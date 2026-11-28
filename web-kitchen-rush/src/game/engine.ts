@@ -35,8 +35,8 @@ export class KitchenEngine {
   subscribe = (listener: () => void): (() => void) => { this.listeners.add(listener); return () => this.listeners.delete(listener); };
   getSnapshot = (): GameState => this.snapshot;
   notify(): void { this.state.revision++; this.snapshot = { ...this.state }; this.listeners.forEach(fn => fn()); }
-  desbloqueado(level: number, mode = this.state.mode): boolean { return level === 0 || starsFor(this.state.progress[mode][level - 1], level - 1, mode) >= 1; }
-  select(level: number, mode: Mode): void { this.dining.reset(); this.chefHops.clear(); this.resetEmotions(); this.actionEffects = []; this.serviceRewards = []; this.state.mode = mode; this.state.level = this.desbloqueado(level, mode) ? level : 0; this.state.stations = makeStations(this.state.level); this.notify(); }
+  unlocked(level: number, mode = this.state.mode): boolean { return level === 0 || starsFor(this.state.progress[mode][level - 1], level - 1, mode) >= 1; }
+  select(level: number, mode: Mode): void { this.dining.reset(); this.chefHops.clear(); this.resetEmotions(); this.actionEffects = []; this.serviceRewards = []; this.state.mode = mode; this.state.level = this.unlocked(level, mode) ? level : 0; this.state.stations = makeStations(this.state.level); this.notify(); }
   setPhase(phase: GameState['phase']): void { this.dining.reset(); this.chefHops.clear(); this.resetEmotions(); this.actionEffects = []; this.serviceRewards = []; this.state.phase = phase; this.state.paused = false; this.state.chefs.forEach(c => { c.moving = false; c.working = false; }); this.notify(); }
   setAudio(key: 'sound' | 'music', value: boolean): void { this.state[key] = value; this.notify(); }
   /** Cosmetic changes only; preserve the other chef, scores and all simulation state. */
@@ -47,9 +47,9 @@ export class KitchenEngine {
   resetOutfit(id: number): void {
     if (id === 0 || id === 1) this.updateOutfit(id, { ...DEFAULT_OUTFIT });
   }
-  private updateOutfit(id: 0 | 1, atuendo: ChefOutfit): void {
+  private updateOutfit(id: 0 | 1, outfit: ChefOutfit): void {
     if (this.state.phase !== 'menu' && this.state.phase !== 'briefing') return;
-    const outfits: ChefOutfits = [...this.state.outfits]; outfits[id] = atuendo;
+    const outfits: ChefOutfits = [...this.state.outfits]; outfits[id] = outfit;
     this.state.outfits = outfits;
     this.state.outfitSaveFailed = !saveOutfits(outfits);
     this.notify();
@@ -318,10 +318,10 @@ export class KitchenEngine {
     if (s.practice || s.phase !== 'playing') return;
     const stars = starsFor(s.score, s.level, s.mode);
     const newBest = s.score > s.progress[s.mode][s.level];
-    const wasUnlocked = s.level < 2 && this.desbloqueado(s.level + 1);
+    const wasUnlocked = s.level < 2 && this.unlocked(s.level + 1);
     if (newBest) s.progress = { ...s.progress, [s.mode]: s.progress[s.mode].map((n, i) => i === s.level ? s.score : n) };
     if (newBest || s.progressSaveFailed) s.progressSaveFailed = !saveProgress(s.progress);
-    s.results = { score: s.score, orderPoints: s.orderPoints, tips: s.tips, penalties: s.penalties, served: s.served, missed: s.missed, stars, level: s.level, mode: s.mode, newBest, desbloqueado: !wasUnlocked && stars > 0 && s.level < 2 };
+    s.results = { score: s.score, orderPoints: s.orderPoints, tips: s.tips, penalties: s.penalties, served: s.served, missed: s.missed, stars, level: s.level, mode: s.mode, newBest, unlocked: !wasUnlocked && stars > 0 && s.level < 2 };
     this.actionEffects = []; this.serviceRewards = [];
     this.chefHops.clear();
     this.resetEmotions();

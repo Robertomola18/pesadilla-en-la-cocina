@@ -26,7 +26,7 @@ it('muestra cuadrícula individual mientras construcción, seleccionar o mover y
   await expect.element(screen.getByTestId('placement-grid-readout')).toHaveTextContent('Col 2 · Row 5');
   await screen.getByRole('button', { name: 'Cancelar colocación' }).click();
   await expect.element(scene).toHaveAttribute('data-building', 'false');
-  await screen.getByRole('button', { name: /Abrir restaurante/ }).click();
+  await screen.getByRole('button', { name: /Open restaurant/ }).click();
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
   await expect.element(scene).toHaveAttribute('data-building', 'false');
 });
@@ -34,7 +34,7 @@ it('muestra cuadrícula individual mientras construcción, seleccionar o mover y
 it('actualiza coordenadas, rotación y ningún cromático validez sin cobrar hasta confirmar', async () => {
   const screen = await render(<ManagementGame />);
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
-  await screen.getByRole('button', { name: /Mesa bistró/ }).click();
+  await screen.getByRole('button', { name: /Bistro tableó/ }).click();
   const readout = screen.getByTestId('placement-grid-readout');
   await expect.element(readout).toHaveTextContent('Col 1 · Row 8');
   await expect.element(readout).toHaveTextContent('Cabe aquí');
@@ -61,7 +61,7 @@ it.each([320, 390, 768])('keeps the grid readout, preview area and placement con
   await page.viewport(width, 740);
   const screen = await render(<ManagementGame />);
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
-  await screen.getByRole('button', { name: /Mesa bistró/ }).click();
+  await screen.getByRole('button', { name: /Bistro tableó/ }).click();
   const region = screen.getByRole('region', { name: 'Colocación de muebles' }).element();
   const rect = region.getBoundingClientRect(), scene = screen.getByTestId('restaurant-scene').element().getBoundingClientRect();
   expect(rect.left).toBeGreaterThanOrEqual(0); expect(rect.right).toBeLessThanOrEqual(width);

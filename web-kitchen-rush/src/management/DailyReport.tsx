@@ -20,12 +20,12 @@ type DailyReportProps = {
 /** The same immutable daily receipt is shown at closing and when reopened from the ledger. */
 export function DailyReport({ report, previous, restaurantName, closing, onContinue, onClose, onInteriors }: DailyReportProps) {
   const summary = summarizeReport(report, previous);
-  const change = resumen.profitChange;
+  const change = summary.profitChange;
   const ChangeIcon = change === null || change === 0 ? Minus : change > 0 ? ArrowUpRight : ArrowDownRight;
   const rows = [
     { label: 'Ventas de comida', value: report.revenue },
     { label: 'Propinas', value: report.tips },
-    { label: 'Ingresos totales', value: resumen.totalRevenue, total: true },
+    { label: 'Ingresos totales', value: summary.totalRevenue, total: true },
     { label: 'Ingredientes', value: -report.ingredients },
     { label: 'Costes de personal', value: -report.wages },
     { label: 'Alquiler', value: -report.rent },

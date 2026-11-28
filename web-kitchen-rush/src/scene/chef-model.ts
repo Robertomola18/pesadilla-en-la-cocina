@@ -9,7 +9,7 @@ type XYZ = [number, number, number];
 export interface ChefRig {
   root: THREE.Group;
   head: THREE.Group;
-  gorro: THREE.Group;
+  hat: THREE.Group;
   eyes: THREE.Group;
   face: ChefFace;
   ears: THREE.Group[];
@@ -201,9 +201,9 @@ export function createChefRig(id: number): ChefRig {
   const face = createChefFace(head, mouse);
   const setOutfit = (outfit: ChefOutfit): void => {
     // Tint dedicated materials, not shared vertex paint, so joints and facial morphs survive.
-    if (root.userData.hatColor !== atuendo.hat) { hatMaterial.color.set(outfitColor(outfit.hat).hex); root.userData.hatColor = atuendo.hat; }
-    if (root.userData.apronColor !== atuendo.apron) { apronMaterial.color.set(outfitColor(outfit.apron).hex); root.userData.apronColor = atuendo.apron; }
+    if (root.userData.hatColor !== outfit.hat) { hatMaterial.color.set(outfitColor(outfit.hat).hex); root.userData.hatColor = outfit.hat; }
+    if (root.userData.apronColor !== outfit.apron) { apronMaterial.color.set(outfitColor(outfit.apron).hex); root.userData.apronColor = outfit.apron; }
   };
   setOutfit(DEFAULT_OUTFIT);
-  return { root, head, gorro, eyes: face.eyes, face, ears, scarf, tail, legs, arms, food, setOutfit, dispose: () => { face.dispose(); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); } };
+  return { root, head, hat, eyes: face.eyes, face, ears, scarf, tail, legs, arms, food, setOutfit, dispose: () => { face.dispose(); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); } };
 }

@@ -156,10 +156,10 @@ describe('facial mezcla', () => {
     } finally { rig.dispose(); }
   });
   it('hace ningún comparte facial pesos o liberar otro del jugador geometríun', () => {
-    const primera = createChefRig(0), segunda = createChefRig(1);
-    const released = vi.fn(); segunda.face.mouth.geometry.addEventListener('dispose', released);
-    primera.face.apply({ happy: 1, disappointed: 0 }, 1); primera.dispose();
-    expect(segunda.face.mouth.morphTargetInfluences).toEqual([0, 0]); expect(released).not.toHaveBeenCalled();
-    segunda.dispose(); expect(released).toHaveBeenCalledOnce();
+    const first = createChefRig(0), second = createChefRig(1);
+    const released = vi.fn(); second.face.mouth.geometry.addEventListener('dispose', released);
+    first.face.apply({ happy: 1, disappointed: 0 }, 1); first.dispose();
+    expect(second.face.mouth.morphTargetInfluences).toEqual([0, 0]); expect(released).not.toHaveBeenCalled();
+    second.dispose(); expect(released).toHaveBeenCalledOnce();
   });
 });

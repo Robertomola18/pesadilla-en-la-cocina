@@ -35,10 +35,10 @@ describe('corte transiciones', () => {
     expect(blendChefWork(blend, work, 'board', .25, false)).toEqual(before);
   });
   it('limpia obsoleto trabajo en reinicio y mantiene cada jugador independiente', () => {
-    const primera = createChefWorkBlend(rest, 0), segunda = createChefWorkBlend(rest, 0);
-    blendChefWork(primera, work, 'board', 1, false); blendChefWork(primera, work, 'board', 1.2, false);
-    expect(segunda.hands).toEqual(rest);
-    expect(blendChefWork(primera, rest, '', 0, false)).toEqual(rest);
+    const first = createChefWorkBlend(rest, 0), second = createChefWorkBlend(rest, 0);
+    blendChefWork(first, work, 'board', 1, false); blendChefWork(first, work, 'board', 1.2, false);
+    expect(second.hands).toEqual(rest);
+    expect(blendChefWork(first, rest, '', 0, false)).toEqual(rest);
   });
 });
 

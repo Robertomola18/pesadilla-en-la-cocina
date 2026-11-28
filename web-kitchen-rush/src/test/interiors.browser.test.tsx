@@ -36,11 +36,11 @@ it.each([320, 390, 1280])('previews, cancels and buys a table without overflow o
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
   const store = screen.getByRole('region', { name: 'Tienda de interiores' }).element();
   expect(store.scrollWidth).toBeLessThanOrEqual(store.clientWidth);
-  const firstCard = screen.getByRole('button', { name: /Preview Mesa bistró/ }).element().getBoundingClientRect();
+  const firstCard = screen.getByRole('button', { name: /Preview Bistro tableó/ }).element().getBoundingClientRect();
   const panel = screen.getByRole('complementary', { name: 'Interiors' }).element().getBoundingClientRect();
   expect(firstCard.top).toBeGreaterThan(panel.top); expect(firstCard.bottom).toBeLessThanOrEqual(panel.bottom);
   for (const button of store.querySelectorAll('button')) { const rect = button.getBoundingClientRect(); expect(rect.left).toBeGreaterThanOrEqual(0); expect(rect.right).toBeLessThanOrEqual(width); expect(rect.height).toBeGreaterThanOrEqual(44); }
-  await screen.getByRole('button', { name: /Preview Mesa bistró/ }).click();
+  await screen.getByRole('button', { name: /Preview Bistro tableó/ }).click();
   expect(restaurant.state.cash).toBe(1250);
   await expect.element(screen.getByTestId('purchase-budget')).toHaveTextContent('After purchase: $1,070');
   await expect.element(screen.getByTestId('purchase-budget')).toHaveTextContent('Keep $120 to reopen');
@@ -51,13 +51,13 @@ it.each([320, 390, 1280])('previews, cancels and buys a table without overflow o
   await screen.getByRole('button', { name: 'Cancelar colocación' }).click();
   expect(restaurant.state.cash).toBe(1250);
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
-  await screen.getByRole('button', { name: /Preview Mesa bistró/ }).click();
+  await screen.getByRole('button', { name: /Preview Bistro tableó/ }).click();
   await screen.getByRole('button', { name: 'Confirmar', exact: true }).click();
   expect(restaurant.state.cash).toBe(1070); expect(capacity(restaurant.state)).toBe(8);
   expect(JSON.parse(localStorage.getItem(SAVE_KEY)!).furniture).toHaveLength(9);
   expect(JSON.parse(localStorage.getItem(SAVE_KEY)!).cash).toBe(1070);
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
-  await expect.element(screen.getByRole('button', { name: /Preview Mesa bistró/ })).toHaveTextContent('4 placed');
+  await expect.element(screen.getByRole('button', { name: /Preview Bistro tableó/ })).toHaveTextContent('4 placed');
   await expect.element(screen.getByTestId('interiors-cash')).toHaveTextContent('$1,070');
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
 });
@@ -68,7 +68,7 @@ it('usa real efectivo déficits y avisa antes gastar el apertura reserva sin sil
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
   const grill = screen.getByRole('button', { name: /Preview Parrilla de carbón/ });
   await expect.element(grill).toBeDisabled(); await expect.element(grill).toHaveTextContent('Need $160 more');
-  await screen.getByRole('button', { name: /Preview Mesa bistró/ }).click();
+  await screen.getByRole('button', { name: /Preview Bistro tableó/ }).click();
   await expect.element(screen.getByTestId('purchase-budget')).toHaveTextContent('After purchase: $20');
   await expect.element(screen.getByTestId('purchase-budget')).toHaveTextContent('Below opening reserve');
   await screen.getByRole('button', { name: 'Confirmar', exact: true }).click();

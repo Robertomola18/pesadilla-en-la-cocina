@@ -41,16 +41,16 @@ describe('gestión cliente satisfacción', () => {
   });
   it('sigue real espera, pausa, velocidad, tiempo de espera y limpieza sin cambiar costes', () => {
     const engine = new RestaurantEngine(); engine.open(); engine.state.cash = 0;
-    tick(engine, 8); const guest = engine.state.guests[0], paciencia = guestPatienceSeconds(engine.state);
-    const value = guestSatisfaction(guest, paciencia); expect(value).toBeLessThan(100);
-    engine.pause(true); tick(engine, 10); expect(guestSatisfaction(guest, paciencia)).toBe(value);
+    tick(engine, 8); const guest = engine.state.guests[0], patience = guestPatienceSeconds(engine.state);
+    const value = guestSatisfaction(guest, patience); expect(value).toBeLessThan(100);
+    engine.pause(true); tick(engine, 10); expect(guestSatisfaction(guest, patience)).toBe(value);
     const before = guest.waiting; engine.setSpeed(3); tick(engine, 1); expect(guest.waiting - before).toBeCloseTo(3);
-    engine.setSpeed(1); let previous = guestSatisfaction(guest, paciencia);
+    engine.setSpeed(1); let previous = guestSatisfaction(guest, patience);
     for (let i = 0; i < 700 && guest.stage !== 'leaving'; i++) {
-      engine.update(.1); const current = guestSatisfaction(guest, paciencia); expect(current).toBeLessThanOrEqual(previous); previous = current;
+      engine.update(.1); const current = guestSatisfaction(guest, patience); expect(current).toBeLessThanOrEqual(previous); previous = current;
     }
     expect(guest.stage).toBe('leaving'); expect(guest.waiting).toBeGreaterThan(patience);
-    expect(guestSatisfaction(guest, paciencia)).toBe(0); expect(engine.state.totals.revenue).toBe(0); expect(engine.state.totals.ingredients).toBe(0);
+    expect(guestSatisfaction(guest, patience)).toBe(0); expect(engine.state.totals.revenue).toBe(0); expect(engine.state.totals.ingredients).toBe(0);
     tick(engine, 15); expect(engine.state.guests.some(g => g.id === guest.id)).toBe(false);
     engine.reset(); expect(engine.state.guests).toEqual([]);
   });

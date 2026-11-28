@@ -72,8 +72,8 @@ describe('autocontenido animal geometríun', () => {
     } finally { rig.dispose(); }
   });
   it('hace ningún comparte mutable articulaciones o recursos entre el dos jugadores', () => {
-    const primera = createChefRig(0), segunda = createChefRig(1);
-    try { primera.arms[0].hand.position.x = 3; expect(segunda.arms[0].hand.position.x).toBe(0); expect(primera.head).not.toBe(segunda.head); }
-    finally { primera.dispose(); segunda.dispose(); }
+    const first = createChefRig(0), second = createChefRig(1);
+    try { first.arms[0].hand.position.x = 3; expect(second.arms[0].hand.position.x).toBe(0); expect(first.head).not.toBe(second.head); }
+    finally { first.dispose(); second.dispose(); }
   });
 });

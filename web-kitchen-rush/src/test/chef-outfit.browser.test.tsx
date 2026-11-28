@@ -6,7 +6,7 @@ import { engine } from '@/game/engine';
 import { DEFAULT_OUTFIT, type ChefOutfit } from '@/game/chef-outfit';
 
 // Real WebGL colors and resource lifetime are covered by the wardrobe scene verifier.
-vi.mock('@/scene/ChefPreview', () => ({ ChefPreview: ({ id, atuendo }: { id: number; atuendo: ChefOutfit }) => <p>Preview {id + 1}: {outfit.hat} / {outfit.apron}</p> }));
+vi.mock('@/scene/ChefPreview', () => ({ ChefPreview: ({ id, outfit }: { id: number; outfit: ChefOutfit }) => <p>Preview {id + 1}: {outfit.hat} / {outfit.apron}</p> }));
 beforeEach(() => { engine.setPhase('menu'); engine.resetOutfit(0); engine.resetOutfit(1); });
 afterEach(() => { vi.restoreAllMocks(); localStorage.removeItem('kitchen-rush-outfits-v1'); });
 
@@ -16,7 +16,7 @@ function PickerHarness() {
 }
 test('gorro y delantal tienen con nombre independiente paletas con comprobado estados', async () => {
   const screen = await render(<PickerHarness />);
-  const hat = screen.getByRole('radiogroup', { name: 'Color del gorro' }), delantal = screen.getByRole('radiogroup', { name: 'Color del delantal' });
+  const hat = screen.getByRole('radiogroup', { name: 'Color del gorro' }), apron = screen.getByRole('radiogroup', { name: 'Color del delantal' });
   expect(hat.getByRole('radio').all()).toHaveLength(6); expect(apron.getByRole('radio').all()).toHaveLength(6);
   await hat.getByRole('radio', { name: 'Teal', exact: true }).click();
   await apron.getByRole('radio', { name: 'Tomate', exact: true }).click();
@@ -40,7 +40,7 @@ test('jugador cambiar, inmediato vista previa, reinicio, cerrar/reabrir y foco r
   await dialog.getByRole('radiogroup', { name: 'Color del delantal' }).getByRole('radio', { name: 'Dusk', exact: true }).click();
   await expect.element(dialog.getByText('Preview 2: cream / dusk')).toBeVisible();
   await dialog.getByRole('button', { name: 'Reset Chef 2 colors' }).click();
-  expect(engine.state.outfits).toEqual([{ gorro: 'gold', delantal: 'cream' }, DEFAULT_OUTFIT]);
+  expect(engine.state.outfits).toEqual([{ hat: 'gold', apron: 'cream' }, DEFAULT_OUTFIT]);
   await dialog.getByRole('button', { name: 'Hecho', exact: true }).click(); await expect.element(trigger).toHaveFocus();
   await trigger.click(); await dialog.getByRole('radio', { name: 'Cocinero 1 Cocodrilo' }).click();
   await expect.element(dialog.getByRole('radiogroup', { name: 'Color del gorro' }).getByRole('radio', { name: 'Gold', exact: true })).toBeChecked();

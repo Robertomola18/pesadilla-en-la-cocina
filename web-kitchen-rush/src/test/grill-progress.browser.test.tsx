@@ -55,9 +55,9 @@ test('oculta obsoleto temporizadores para vacío parrillas y reinicia para el si
 });
 
 test('mantiene separado cuentas atrás para simultáneo parrillas', async () => {
-  const primera = grill();
-  const segunda = { ...grill(), id: 'segunda-grill', heat: 3 };
-  const screen = await render(<><GrillProgress station={primera} /><GrillProgress station={segunda} /></>);
+  const first = grill();
+  const second = { ...grill(), id: 'segunda-grill', heat: 3 };
+  const screen = await render(<><GrillProgress station={first} /><GrillProgress station={second} /></>);
   expect(screen.getByRole('progressbar').all()).toHaveLength(2);
   await expect.element(screen.getByText('5.0s')).toBeVisible();
   await expect.element(screen.getByText('2.0s')).toBeVisible();

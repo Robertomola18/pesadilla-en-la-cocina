@@ -8,7 +8,7 @@ import { canShareScorecard, createScorecard, scorecardDetails, SCORECARD_SIZE } 
 import type { Results } from '@/game/types';
 import '@/index.css';
 
-const result: Results = { score: 620, orderPoints: 500, tips: 140, penalties: 20, served: 10, missed: 1, stars: 2, level: 0, mode: 'coop', newBest: true, desbloqueado: true };
+const result: Results = { score: 620, orderPoints: 500, tips: 140, penalties: 20, served: 10, missed: 1, stars: 2, level: 0, mode: 'coop', newBest: true, unlocked: true };
 const initialShare = Object.getOwnPropertyDescriptor(navigator, 'share');
 const initialCanShare = Object.getOwnPropertyDescriptor(navigator, 'canShare');
 function shareSupport(share: Navigator['share'] | undefined, canShare: Navigator['canShare'] | undefined): void {

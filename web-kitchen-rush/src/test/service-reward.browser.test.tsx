@@ -36,9 +36,9 @@ it('renderiza el real total y incluido propina sin introducir un nuevo moneda o 
 });
 
 it('mantiene independiente totales, incluido un sin propina entrega', async () => {
-  const primera = createRef<HTMLDivElement>(), segunda = createRef<HTMLDivElement>();
-  await render(<><ServiceRewardPopup ref={primera} reward={reward} /><ServiceRewardPopup ref={segunda} reward={{ ...reward, id: 2, chefId: 1, tip: 0, total: 50, slot: 1 }} /></>);
-  expect(primera.current?.textContent).toBe('+70incl. +20 tip');
-  expect(segunda.current?.textContent).toBe('+50incl. +0 tip');
-  expect(segunda.current?.getAttribute('data-chef')).toBe('1');
+  const first = createRef<HTMLDivElement>(), second = createRef<HTMLDivElement>();
+  await render(<><ServiceRewardPopup ref={first} reward={reward} /><ServiceRewardPopup ref={second} reward={{ ...reward, id: 2, chefId: 1, tip: 0, total: 50, slot: 1 }} /></>);
+  expect(first.current?.textContent).toBe('+70incl. +20 tip');
+  expect(second.current?.textContent).toBe('+50incl. +0 tip');
+  expect(second.current?.getAttribute('data-chef')).toBe('1');
 });

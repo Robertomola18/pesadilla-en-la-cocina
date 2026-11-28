@@ -7,9 +7,9 @@ import { isOutfitColor, OUTFIT_COLORS, outfitColor, type ChefOutfit, type Outfit
 import { ChefPreview } from '@/scene/ChefPreview';
 import { cn } from '@/lib/utils';
 
-interface OutfitPickerProps { atuendo: ChefOutfit; onChange: (part: OutfitPart, color: OutfitColor) => void; }
+interface OutfitPickerProps { outfit: ChefOutfit; onChange: (part: OutfitPart, color: OutfitColor) => void; }
 /** Labeled, keyboard-accessible palettes; selected state never depends on color alone. */
-export function OutfitPicker({ atuendo, onChange }: OutfitPickerProps) {
+export function OutfitPicker({ outfit, onChange }: OutfitPickerProps) {
   return <div className="space-y-5">{(['hat', 'apron'] as const).map(part => <fieldset key={part}>
     <legend className="mb-2 flex w-full items-center justify-between gap-3"><span className="font-display text-xl">{part === 'hat' ? 'Chef’s hat' : 'Delantal'}</span><span className="text-xs font-extrabold text-ink/60">{outfitColor(outfit[part]).name}</span></legend>
     <RadioGroup aria-label={part === 'hat' ? 'Color del gorro' : 'Color del delantal'} value={outfit[part]} onValueChange={color => { if (isOutfitColor(color)) onChange(part, color); }} className="grid grid-cols-6 gap-1.5 max-[359px]:grid-cols-3">
@@ -44,7 +44,7 @@ export function ChefWardrobe({ className }: { className?: string }) {
       <div className="grid gap-5 sm:grid-cols-[.85fr_1fr]">
         <section className="relative overflow-hidden rounded-2xl border border-ink/10 bg-teal" aria-label="Vista previa del atuendo">
           <div className="absolute left-4 top-3 flex items-center gap-1.5 text-[10px] font-extrabold tracking-widest text-paper/70"><ChefHat className="size-3.5" />COCINERO {player + 1}</div>
-          {open && <ChefPreview id={player} atuendo={outfit} />}
+          {open && <ChefPreview id={player} outfit={outfit} />}
           <p className="pb-3 text-center text-[10px] font-extrabold tracking-widest text-paper/65">TU ESTILO, EN LA COCINA</p>
         </section>
         <section className="flex flex-col justify-center gap-5" aria-label={`Chef ${player + 1} atuendo`}>

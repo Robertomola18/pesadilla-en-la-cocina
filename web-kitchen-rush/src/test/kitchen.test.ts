@@ -78,11 +78,11 @@ describe('ingrediente selección señales',()=>{
   for(const phase of ['menu','briefing','results'] as const){game.setPhase(phase);expect(game.isIngredientSelectable(st)).toBe(false);}
  });
  it('admite independiente cooperativo objetivos sin usando el inactivo individual cocinero',()=>{
-  const segunda=station('bun');game.state.chefs[1].near=segunda.id;
-  expect(game.isIngredientSelectable(segunda)).toBe(false);
-  game.select(0,'coop');game.start();const primera=target('tomato');const other=target('bun',1);
-  expect(game.isIngredientSelectable(primera)).toBe(true);expect(game.isIngredientSelectable(other)).toBe(true);
-  game.interact(game.state.chefs[0],primera);expect(game.isIngredientSelectable(primera)).toBe(false);
+  const second=station('bun');game.state.chefs[1].near=second.id;
+  expect(game.isIngredientSelectable(second)).toBe(false);
+  game.select(0,'coop');game.start();const first=target('tomato');const other=target('bun',1);
+  expect(game.isIngredientSelectable(first)).toBe(true);expect(game.isIngredientSelectable(other)).toBe(true);
+  game.interact(game.state.chefs[0],first);expect(game.isIngredientSelectable(first)).toBe(false);
   expect(game.isIngredientSelectable(other)).toBe(true);
  });
 });
@@ -92,7 +92,7 @@ describe('simulación fiabilidad',()=>{
  it('pausa congela cocción, pedidos, movimiento y cuenta atrás',()=>{station('grill').item={kind:'patty',state:'raw'};const before=JSON.stringify(game.state);game.pause(true);const paused=JSON.stringify(game.state);tick(5,{...none,x:1});expect(JSON.stringify(game.state)).toBe(paused);expect(paused).not.toBe(before);game.pause(false);tick(1);expect(game.state.time).toBeLessThan(180);});
  it('práctica tiene ningún pedido caducidad, temporizador o progresión escribe',()=>{game.start(true);tick(190);expect(game.state.time).toBe(180);expect(game.state.orders.length).toBe(1);expect(game.state.phase).toBe('playing');expect(storage.size).toBe(0);});
  it('pierde aplicar exacto penalizaciones y reinicio un entrega racha',()=>{game.state.combo=3;game.state.orders[0].remaining=.01;tick(.02);expect(game.state.combo).toBe(0);expect(game.state.penalties).toBe(20);expect(game.state.score).toBe(-20);});
- it('guarda récords por modo, desbloquea siguiente distribución, y nunca reduce un mejor',()=>{game.state.orderPoints=300;game.state.score=300;game.finish();expect(game.state.results?.newBest).toBe(true);expect(game.desbloqueado(1)).toBe(true);expect(game.desbloqueado(1,'coop')).toBe(false);expect(loadProgress().solo[0]).toBe(300);game.start();game.state.score=10;game.finish();expect(loadProgress().solo[0]).toBe(300);expect(game.state.results?.newBest).toBe(false);});
+ it('guarda récords por modo, desbloquea siguiente distribución, y nunca reduce un mejor',()=>{game.state.orderPoints=300;game.state.score=300;game.finish();expect(game.state.results?.newBest).toBe(true);expect(game.unlocked(1)).toBe(true);expect(game.unlocked(1,'coop')).toBe(false);expect(loadProgress().solo[0]).toBe(300);game.start();game.state.score=10;game.finish();expect(loadProgress().solo[0]).toBe(300);expect(game.state.results?.newBest).toBe(false);});
  it('termina una vez en 180 segundos y puntuación desglose concuerda',()=>{cook('salad');tick(181);expect(game.state.phase).toBe('results');const r=game.state.results!;expect(r.score).toBe(r.orderPoints+r.tips-r.penalties);expect(r.stars).toBe(starsFor(r.score,r.level,r.mode));});
  it('cada nivel mantiene esencial estaciones y único identidades',()=>{for(let level=0;level<3;level++){const sts=makeStations(level);expect(new Set(sts.map(s=>s.id)).size).toBe(sts.length);for(const kind of ['sink','plates','dirty','serve','extinguisher','trash','board','grill'])expect(sts.some(s=>s.kind===kind)).toBe(true);}});
  it('rechaza malformado persistido puntuaciones',()=>{storage.set('kitchen-rush-progress-v1','{"solo":["bad",null,-2],"coop":[]}');expect(loadProgress()).toEqual({solo:[0,0,0],coop:[0,0,0]});});

@@ -11,10 +11,10 @@ function memoryStorage() {
 
 describe('interior inversiones', () => {
   it.each(['table', 'plant', 'lamp', 'divider', 'prep', 'grill'] as FurnitureKind[])('buys, restores, moves and sells %s using the real register', kind => {
-    const storage = memoryStorage(), e = new RestaurantEngine(storage), before = e.state.cash, plazas = capacity(e.state), cozy = comfort(e.state);
+    const storage = memoryStorage(), e = new RestaurantEngine(storage), before = e.state.cash, seats = capacity(e.state), cozy = comfort(e.state);
     expect(e.place({ id: -1, kind, x: 0, z: 7, rotation: 0 })).toBeNull();
     expect(e.state.cash).toBe(before - CATALOG[kind].price);
-    expect(capacity(e.state)).toBe(plazas + (kind === 'table' ? 2 : 0));
+    expect(capacity(e.state)).toBe(seats + (kind === 'table' ? 2 : 0));
     expect(comfort(e.state)).toBe(cozy + CATALOG[kind].comfort);
     const restored = new RestaurantEngine(storage), item = restored.state.furniture[restored.state.furniture.length - 1];
     expect(restored.state).toEqual(e.state); expect(restored.loadWarning).toBe('');

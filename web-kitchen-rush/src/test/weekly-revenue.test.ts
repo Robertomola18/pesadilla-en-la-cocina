@@ -16,10 +16,10 @@ describe('semanal ingresos proyección', () => {
   it('grupos por jornada límites y cuenta individual guardado ventas y propinas', () => {
     const history = receipts(10); history[0].challenges = [{ day: 1, kind: 'served', target: 1, progress: 1, rewarded: true, reward: 85 }];
     history[0].debtPayment = 30; history[0].profit = -999;
-    const [primera, segunda] = buildRevenueWeeks(history);
-    expect(primera).toMatchObject({ start: 1, end: 7, sales: 700, tips: 70, total: 770, count: 7 });
-    expect(segunda).toMatchObject({ start: 8, end: 14, total: 330, count: 3 });
-    expect(segunda.days.slice(3).every(day => day.status === 'pending')).toBe(true);
+    const [first, second] = buildRevenueWeeks(history);
+    expect(first).toMatchObject({ start: 1, end: 7, sales: 700, tips: 70, total: 770, count: 7 });
+    expect(second).toMatchObject({ start: 8, end: 14, total: 330, count: 3 });
+    expect(second.days.slice(3).every(day => day.status === 'pending')).toBe(true);
   });
   it('compara un partial semana con el mismo cerrado jornadas, ningún un completo anterior semana', () => {
     const history = [...receipts(7), receipt(8, 150, 15), receipt(9, 150, 15)];

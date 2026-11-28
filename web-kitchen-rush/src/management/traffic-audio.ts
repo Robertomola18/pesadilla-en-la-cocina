@@ -113,7 +113,7 @@ export class TrafficAudio {
     if (this.hornVoice && this.hornCar >= 0) this.hornVoice.pan.pan.setTargetAtTime(this.mix.voices[this.hornCar].pan, now, .05);
   }
   /** Local diagnostics, computed only on request, not in the render loop. */
-  inspect() { return { desbloqueado: Boolean(this.context), context: this.context?.state, ready: Boolean(this.engine && this.horn), active: this.active, engines: this.engines.length, horns: this.hornsPlayed, hornActive: Boolean(this.hornVoice), voices: this.mix.voices.map(voice => ({ ...voice })) }; }
+  inspect() { return { unlocked: Boolean(this.context), context: this.context?.state, ready: Boolean(this.engine && this.horn), active: this.active, engines: this.engines.length, horns: this.hornsPlayed, hornActive: Boolean(this.hornVoice), voices: this.mix.voices.map(voice => ({ ...voice })) }; }
   dispose(): void {
     this.disposed = true; this.abort.abort(); this.reset();
     window.removeEventListener('pointerdown', this.unlock); window.removeEventListener('keydown', this.unlock);

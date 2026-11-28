@@ -1,6 +1,6 @@
 import { Zap } from 'lucide-react';
 import { DASH_COOLDOWN_SECONDS } from '@/game/config';
-import type { Cocinero } from '@/game/types';
+import type { Chef } from '@/game/types';
 import { cn } from '@/lib/utils';
 
 function remainingSeconds(cooldown: number): string {
