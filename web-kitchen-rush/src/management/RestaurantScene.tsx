@@ -23,7 +23,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch() { restaurant.pause(true); }
-  render() { return this.state.failed ? <div className="flex h-full items-center justify-center p-6"><div className="paper max-w-sm p-6 text-center"><h2 className="text-2xl">Let’s reopen the rooftop</h2><p className="my-3">The 3D scene could not load. Your saved restaurant is safe. Check your connection and WebGL support.</p><button className="game-button mx-auto" onClick={() => window.location.reload()}>Reload</button></div></div> : this.props.children; }
+  render() { return this.state.failed ? <div className="flex h-full items-center justify-center p-6"><div className="paper max-w-sm p-6 text-center"><h2 className="text-2xl">Volvamos a abrir la azotea</h2><p className="my-3">No se ha podido cargar la escena 3D. Tu restaurante guardado está a salvo. Comprueba la conexión y WebGL.</p><button className="game-button mx-auto" onClick={() => window.location.reload()}>Recargar</button></div></div> : this.props.children; }
 }
 function SceneClock({ columns, zoom, angle, cityView, cityDistrict, building }: { columns: number; zoom: number; angle: number; cityView: boolean; cityDistrict: CityDistrict; building: boolean }) {
   const { camera, size } = useThree();
@@ -98,5 +98,5 @@ export default function RestaurantScene(props: SceneProps) {
     {state.dirty.map(key => { const [id, seat] = key.split(':').map(Number), table = state.furniture.find(f => f.id === id); if (!table) return null; const p = localPoint(table, seat ? .82 : .18, .4); return <group key={key} position={[p.x * CELL, 1.115, p.z * CELL]}><Cylinder radius={.22} height={.035} color="#B9AD94" /></group>; })}
     <RestaurantLabelPositions labels={labels} />
     <Suspense fallback={null} />
-  </Canvas><RestaurantLabels state={state} labels={labels} receipts={restaurant.incomeReceipts} paused={restaurant.paused} speed={restaurant.speed} />{lost && <div className="absolute inset-0 grid place-items-center bg-ink/70 p-4"><div className="paper p-6"><h2>Graphics paused</h2><p className="my-3">Reload to reconnect to your saved restaurant.</p><button className="game-button" onClick={() => window.location.reload()}>Reload restaurant</button></div></div>}</div></SceneBoundary>;
+  </Canvas><RestaurantLabels state={state} labels={labels} receipts={restaurant.incomeReceipts} paused={restaurant.paused} speed={restaurant.speed} />{lost && <div className="absolute inset-0 grid place-items-center bg-ink/70 p-4"><div className="paper p-6"><h2>Gráficos en pausa</h2><p className="my-3">Recarga para reconectar con tu restaurante guardado.</p><button className="game-button" onClick={() => window.location.reload()}>Recargar restaurante</button></div></div>}</div></SceneBoundary>;
 }

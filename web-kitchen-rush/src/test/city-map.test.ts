@@ -4,7 +4,7 @@ import { neighborhoodBounds, PARK } from '@/management/park-motion';
 import { BULLETIN } from '@/management/bulletin';
 import { cityLoop } from '@/management/city-motion';
 
-describe('expanded city map', () => {
+describe('amplada ciudad mapa', () => {
   it.each([10, 14])('adds distinct outer blocks without moving the original neighborhood at %s columns', columns => {
     const houses = outerBuildings(columns), bounds = cityMapBounds(columns, 'city'), old = neighborhoodBounds(columns), road = outerRoads(columns);
     expect(houses).toHaveLength(34); expect(new Set(houses.map(h => `${h.x},${h.z}`)).size).toBe(34);

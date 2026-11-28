@@ -1,5 +1,5 @@
-describe("example", () => {
-  it("should pass", () => {
+describe("ejemplo", () => {
+  it("deberíun paso", () => {
     expect(true).toBe(true);
   });
 });

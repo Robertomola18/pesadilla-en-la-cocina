@@ -4,26 +4,26 @@ import { createRainSeeds, RAIN_COUNT, WeatherAnimation, weatherAt, WEATHER_CYCLE
 import { CELL } from '@/management/types';
 
 const advance = (weather: WeatherAnimation, seconds: number) => { for (let i = 0; i < Math.round(seconds * 10); i++) weather.update(.1, 'auto', false); };
-describe('cosmetic weather', () => {
-  it('cycles through all three scenes and wraps deterministically', () => {
+describe('estético tiempo', () => {
+  it('ciclos mediante todo tres escenas y envuelve de forma determinista', () => {
     expect([0, 28, 64, 100, WEATHER_CYCLE].map(weatherAt)).toEqual(['sunset', 'sun', 'rain', 'sunset', 'sunset']);
     expect(weatherAt(-10)).toBe('sunset'); expect(weatherAt(NaN)).toBe('sunset');
   });
-  it('blends automatically rather than abruptly changing the scene', () => {
+  it('mezcla automáticamente en lugar de que bruscamente cambiar el escena', () => {
     const weather = new WeatherAnimation(); advance(weather, 30);
     expect(weather.kind).toBe('sun'); expect(weather.sun).toBeGreaterThan(0); expect(weather.sun).toBeLessThan(1);
     advance(weather, 10); expect(weather.sun).toBe(1);
     advance(weather, 32); expect(weather.kind).toBe('rain'); expect(weather.rain).toBe(1); expect(weather.sun).toBe(0);
     advance(weather, 36); expect(weather.kind).toBe('sunset'); expect(weather.rain).toBe(0);
   });
-  it('retargets a partially blended choice without jumps or excessive total weight', () => {
+  it('redirige un parcialmente mezclado elección sin salta o excesivo total peso', () => {
     const weather = new WeatherAnimation(); weather.update(2, 'sun', false);
     const before = weather.sun; weather.update(.001, 'rain', false);
     expect(weather.sun).toBeCloseTo(before, 5);
     for (let i = 0; i < 100; i++) { weather.update(.1, 'rain', false); expect(weather.sun + weather.rain).toBeLessThanOrEqual(1.00001); }
     expect(weather.rain).toBe(1); expect(weather.sun).toBe(0);
   });
-  it('keeps manual selections fixed and restarts auto in golden hour', () => {
+  it('mantiene manual selecciones fijo y reinicia automático en dorada hora', () => {
     const weather = new WeatherAnimation(); weather.update(120, 'rain', false);
     expect(weather.kind).toBe('rain'); expect(weather.rain).toBe(1);
     weather.update(0, 'auto', false); expect(weather.kind).toBe('sunset'); expect(weather.rain).toBe(0);
@@ -36,12 +36,12 @@ describe('cosmetic weather', () => {
     if (reason !== 'reduced') { expect(weather.sun).toBe(before.sun); expect(weather.rain).toBe(before.rain); }
     else expect(weather.rain).toBe(1);
   });
-  it('previews manual settings while paused and with reduced motion', () => {
+  it('previsualizaciones manual ajustes mientras en pausa y con reducido movimiento', () => {
     const weather = new WeatherAnimation(); weather.update(0, 'rain', false);
     expect(weather.rain).toBe(1); expect(weather.time).toBe(0);
     weather.update(5, 'sun', true); expect(weather.sun).toBe(1); expect(weather.rain).toBe(0); expect(weather.time).toBe(0);
   });
-  it('uses planning speed 1 and the real service multiplier', () => {
+  it('usa planificación velocidad 1 y el real servicio multiplicador', () => {
     const weather = new WeatherAnimation(); weather.update(cityDelta(.1, 'planning', false, 3, false, false), 'auto', false); expect(weather.time).toBe(.1);
     weather.update(cityDelta(.1, 'service', false, 3, false, false), 'auto', false); expect(weather.time).toBe(.4);
   });
@@ -57,7 +57,7 @@ describe('cosmetic weather', () => {
       }
     }
   });
-  it('moves rain downward within its loop and reuses its buffer', () => {
+  it('mueve lluvia hacia abajo en su bucle y reutiliza su búfer', () => {
     const seed = [{ x: -4, z: 0, floor: -1, phase: .2, speed: 5 }], positions = new Float32Array(6);
     writeRainPositions(seed, 0, positions); const y = positions[1];
     writeRainPositions(seed, .1, positions); expect(positions[1]).toBeCloseTo(y - .5, 5);

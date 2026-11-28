@@ -5,10 +5,10 @@ import { advanceDailyChallenges, createDailyChallenges, isSpecialGuest, challeng
 import type { CashReceipt } from './cash-feedback';
 
 export const GOALS = [
-  { id: 'first-service', title: 'A warm welcome', text: 'Serve your first 5 guests', target: 5, reward: 180, value: (s: RestaurantState) => s.lifetimeServed },
-  { id: 'atmosphere', title: 'Make it yours', text: 'Reach 50 atmosphere', target: 50, reward: 150, value: comfort },
-  { id: 'more-tables', title: 'Room for everyone', text: 'Build 5 bistro tables', target: 5, reward: 250, value: (s: RestaurantState) => capacity(s) / 2 },
-  { id: 'three-days', title: 'The neighborhood favorite', text: 'Complete 3 service days', target: 3, reward: 300, value: (s: RestaurantState) => s.history.length },
+  { id: 'primera-service', title: 'Una bienvenida cálida', text: 'Sirve a tus 5 primeros clientes', target: 5, reward: 180, value: (s: RestaurantState) => s.lifetimeServed },
+  { id: 'atmosphere', title: 'Hazlo tuyo', text: 'Alcanza 50 de ambiente', target: 50, reward: 150, value: comfort },
+  { id: 'more-tables', title: 'Hueco para todos', text: 'Contruye 5 mesas bistró', target: 5, reward: 250, value: (s: RestaurantState) => capacity(s) / 2 },
+  { id: 'three-days', title: 'El favorito del barrio', text: 'Completa 3 jornadas de servicio', target: 3, reward: 300, value: (s: RestaurantState) => s.history.length },
 ];
 /** Exact business results computed while the owner was away, not an idle-income estimate. */
 export interface AwaySummary { seconds: number; days: number; served: number; cashChange: number; challengeBonus: number; }
@@ -41,7 +41,7 @@ export class RestaurantEngine {
   speed: 1 | 2 | 3 = 1;
   saveFailed = false;
   loadWarning = '';
-  event = 'Your little rooftop is ready for its first chapter.';
+  event = 'Tu pequeña azotea está lista para su primer capítulo.';
   /** Bounded, session-only receipts. Money is credited before an event is recorded. */
   incomeReceipts: CashReceipt[] = [];
   private incomeSequence = 0;
@@ -55,18 +55,18 @@ export class RestaurantEngine {
       const raw = storage?.getItem(SAVE_KEY);
       if (raw) {
         const result = restaurantSchema.safeParse(JSON.parse(raw));
-        if (!result.success) throw new Error('Invalid save');
+        if (!result.success) throw new Error('Guardado no válido');
         const restored = result.data as RestaurantState;
-        if (layoutError(restored.furniture, width(restored))) throw new Error('Invalid layout');
-        if (restored.dailyChallenges.some(c => c.day !== restored.day)) throw new Error('Invalid challenge day');
+        if (layoutError(restored.furniture, width(restored))) throw new Error('Distribución no válida');
+        if (restored.dailyChallenges.some(c => c.day !== restored.day)) throw new Error('Día de desafío no válido');
         this.state = restored;
         // Legacy receipts were already charged: migrate without charging or completing that day twice.
         if (this.state.phase === 'report') { this.beginNextDay(); this.state.lastActiveAt = 0; }
         // Legacy service starts challenges next day, never assigns full-day goals near closing.
         if (this.state.phase === 'service' && this.state.elapsed === 0 && !this.state.dailyChallenges.length) this.startChallenges();
-        this.event = 'Welcome back. Your restaurant story continues.';
+        this.event = 'Bienvenido de nuevo. Tu historia continúa.';
       }
-    } catch { this.loadWarning = 'The previous save could not be read. A fresh restaurant is shown; save again only when you are ready to replace it.'; this.saveFailed = true; }
+    } catch { this.loadWarning = 'No se pudo leer el guardado anterior. Se muestra un restaurante nuevo; vuelve a guardar solo cuando quieras reemplazarlo.'; this.saveFailed = true; }
   }
   subscribe = (listener: () => void): (() => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   getSnapshot = (): number => this.revision;
@@ -83,6 +83,29 @@ export class RestaurantEngine {
   }
   private changed(message?: string): void { if (message) this.event = message; if (this.catchingUp) return; if (!this.loadWarning) this.save(); this.notify(); }
   pause(value: boolean): void { if (this.catchingUp) { this.pauseAfterCatchUp = value; return; } this.paused = value; this.accumulator = 0; this.changed(); }
+  hydrate = (raw: string | null): boolean => {
+    if (!raw) return false;
+    try {
+      const result = restaurantSchema.safeParse(JSON.parse(raw));
+      if (!result.success) throw new Error('Guardado no válido');
+      const restored = result.data as RestaurantState;
+      if (layoutError(restored.furniture, width(restored))) throw new Error('Distribución no válida');
+      if (restored.dailyChallenges.some(c => c.day !== restored.day)) throw new Error('Día de desafío no válido');
+      this.state = restored;
+      if (this.state.phase === 'report') { this.beginNextDay(); this.state.lastActiveAt = 0; }
+      if (this.state.phase === 'service' && this.state.elapsed === 0 && !this.state.dailyChallenges.length) this.startChallenges();
+      this.event = 'Bienvenido de nuevo. Tu historia continúa.';
+      this.loadWarning = '';
+      this.saveFailed = false;
+      this.notify();
+      return true;
+    } catch {
+      this.loadWarning = 'No se pudo leer el guardado anterior. Se muestra un restaurante nuevo; vuelve a guardar solo cuando quieras reemplazarlo.';
+      this.saveFailed = true;
+      this.notify();
+      return false;
+    }
+  };
   setSpeed(value: 1 | 2 | 3): void { if (this.catchingUp) return; this.speed = value; this.paused = false; this.changed(); }
   /** Save once when leaving; subsequent pagehide/unmount events must not move the offline checkpoint. */
   suspend(): void { if (!this.backgrounded) this.save(); this.backgrounded = true; this.accumulator = 0; }
@@ -145,84 +168,84 @@ export class RestaurantEngine {
     });
   }
   place(item: Furniture): string | null {
-    if (this.state.phase !== 'planning') return 'Rearrange the restaurant between service days.';
+    if (this.state.phase !== 'planning') return 'Reorganiza el restaurante entre jornadas.';
     const existing = this.state.furniture.find(f => f.id === item.id);
-    if (existing && existing.kind !== item.kind) return 'Move the selected furniture without changing its type.';
-    if (!existing && this.state.cash < CATALOG[item.kind].price) return 'Not enough cash. Serve a day or sell something you no longer need.';
+    if (existing && existing.kind !== item.kind) return 'Mueve el mueble seleccionado sin cambiar su tipo.';
+    if (!existing && this.state.cash < CATALOG[item.kind].price) return 'No hay efectivo suficiente. Sirve una jornada o vende algo que ya no necesites.';
     const error = placementError(this.state, item); if (error) return error;
     if (existing) Object.assign(existing, item);
     else { this.state.cash -= CATALOG[item.kind].price; this.state.furniture.push({ ...item, id: this.state.nextId++ }); }
-    this.relocateStaff(); this.changed(`${CATALOG[item.kind].name} ${existing ? 'moved' : 'built'}. A little more you.`); return null;
+    this.relocateStaff(); this.changed(`${CATALOG[item.kind].name} ${existing ? 'moved' : 'built'}. Un poco más tuyo.`); return null;
   }
   sell(id: number): string | null {
-    if (this.state.phase !== 'planning') return 'Wait until closing to sell furniture.';
-    const item = this.state.furniture.find(f => f.id === id); if (!item) return 'Select a piece of furniture first.';
-    if (this.state.furniture.length === 1) return 'Keep at least one piece of furniture.';
+    if (this.state.phase !== 'planning') return 'Espera al cierre para vender muebles.';
+    const item = this.state.furniture.find(f => f.id === id); if (!item) return 'Selecciona primero un mueble.';
+    if (this.state.furniture.length === 1) return 'Conserva al menos un mueble.';
     this.state.furniture = this.state.furniture.filter(f => f.id !== id); this.state.cash += Math.floor(CATALOG[item.kind].price * .7);
     this.recordIncome(Math.floor(CATALOG[item.kind].price * .7), 'sale');
-    this.relocateStaff(); this.changed('Sold for 70% of the original price.'); return null;
+    this.relocateStaff(); this.changed('Vendido por el 70 % del precio original.'); return null;
   }
   hire(role: Role): string | null {
-    if (this.state.phase !== 'planning') return 'Hire before opening for the day.';
-    if (this.state.staff.length >= 6) return 'Your terrace team is limited to 6 people.';
-    if (this.state.cash < 150) return 'Recruitment costs $150.';
-    const names = role === 'chef' ? ['Basil', 'Miso', 'Clover', 'Pepper', 'Sage', 'Olive'] : ['Pip', 'Hazel', 'Maple', 'Coco', 'Fern', 'Juniper'];
+    if (this.state.phase !== 'planning') return 'Contrata antes de abrir la jornada.';
+    if (this.state.staff.length >= 6) return 'Tu brigada de la azotea está limitada a 6 personas.';
+    if (this.state.cash < 150) return 'Contratar cuesta 150 $. ';
+    const names = role === 'chef' ? ['Basilio', 'Marta', 'Clara', 'Pimienta', 'Salvia', 'Oliva'] : ['Pipo', 'Avellana', 'Arce', 'Coco', 'Helecho', 'Enebro'];
     const name = names.find(n => !this.state.staff.some(s => s.name === n)) ?? names[0];
     this.state.cash -= 150; this.state.staff.push({ id: this.state.nextId++, name, role, level: 1, ...entrance, yaw: 0, route: [], task: 'idle', guestId: null, stationId: null, timer: 0 });
-    this.changed(`${name} joined your team. Welcome aboard!`); return null;
+    this.changed(`${name} se ha unido a tu brigada. ¡Bienvenido a bordo!`); return null;
   }
   train(id: number): string | null {
     const staff = this.state.staff.find(s => s.id === id);
-    if (this.state.phase !== 'planning' || !staff) return 'Train staff between service days.';
-    if (staff.level === 3) return 'Already fully trained.';
+    if (this.state.phase !== 'planning' || !staff) return 'Forma al personal entre jornadas.';
+    if (staff.level === 3) return 'Ya está totalmente formado.';
     const cost = 180 * staff.level; if (this.state.cash < cost) return `Training costs $${cost}.`;
-    this.state.cash -= cost; staff.level++; this.changed(`${staff.name} is now level ${staff.level}. Faster service, happier guests.`); return null;
+    this.state.cash -= cost; staff.level++; this.changed(`${staff.name} is now level ${staff.level}. Servicio más rápido, clientes más contentos.`); return null;
   }
   dismiss(id: number): string | null {
     const member = this.state.staff.find(s => s.id === id);
-    if (!member || this.state.phase !== 'planning') return 'Manage your team before opening.';
-    if (this.state.staff.filter(s => s.role === member.role).length <= 1) return 'Keep at least one chef and one server.';
-    this.state.staff = this.state.staff.filter(s => s.id !== id); this.changed(`${member.name} has left the team.`); return null;
+    if (!member || this.state.phase !== 'planning') return 'Gestiona tu equipo antes de abrir.';
+    if (this.state.staff.filter(s => s.role === member.role).length <= 1) return 'Conserva al menos un cocinero y un camarero.';
+    this.state.staff = this.state.staff.filter(s => s.id !== id); this.changed(`${member.name} ha dejado el equipo.`); return null;
   }
   setDish(dish: Dish, enabled: boolean, price: number): string | null {
-    if (this.state.phase !== 'planning') return 'Set tomorrow’s menu after closing.';
-    if (!enabled && !Object.entries(this.state.menu).some(([key, value]) => key !== dish && value.enabled)) return 'Keep at least one dish on the menu.';
+    if (this.state.phase !== 'planning') return 'Prepara la carta de mañana después del cierre.';
+    if (!enabled && !Object.entries(this.state.menu).some(([key, value]) => key !== dish && value.enabled)) return 'Deja al menos un plato en la carta.';
     this.state.menu[dish] = { enabled, price: Math.max(10, Math.min(60, Math.round(price))) }; this.changed(); return null;
   }
   expand(): string | null {
-    if (this.state.phase !== 'planning') return 'Build the extension before opening.';
-    if (this.state.expanded) return 'Your terrace is already expanded.';
-    if (this.state.history.length < 3) return 'Complete 3 service days to unlock the east terrace.';
-    if (this.state.cash < 900) return 'The east terrace costs $900.';
-    this.state.cash -= 900; this.state.expanded = true; this.changed('The east terrace is yours. Forty new tiles, endless possibilities.'); return null;
+    if (this.state.phase !== 'planning') return 'Construye la ampliación antes de abrir.';
+    if (this.state.expanded) return 'Tu azotea ya está ampliada.';
+    if (this.state.history.length < 3) return 'Completa 3 jornadas para desbloquear la terraza este.';
+    if (this.state.cash < 900) return 'La terraza este cuesta 900 $. ';
+    this.state.cash -= 900; this.state.expanded = true; this.changed('La terraza este es tuya. Cuarenta casillas nuevas y posibilidades infinitas.'); return null;
   }
   claim(id: string): string | null {
     const goal = GOALS.find(g => g.id === id);
-    if (!goal || this.state.claimed.includes(id) || goal.value(this.state) < goal.target) return 'Complete this milestone first.';
-    this.state.claimed.push(id); this.state.cash += goal.reward; this.recordIncome(goal.reward, 'milestone'); this.changed(`Milestone complete: ${goal.title}. +$${goal.reward}`); return null;
+    if (!goal || this.state.claimed.includes(id) || goal.value(this.state) < goal.target) return 'Completa primero este hito.';
+    this.state.claimed.push(id); this.state.cash += goal.reward; this.recordIncome(goal.reward, 'milestone'); this.changed(`Hito complete: ${goal.title}. +$${goal.reward}`); return null;
   }
   loan(): string | null {
-    if (this.state.phase !== 'planning' || this.state.cash >= 200 || this.state.debt > 0) return 'A $600 recovery loan is available below $200, with no existing loan.';
-    this.state.cash += 600; this.state.debt = 600; this.recordIncome(600, 'loan'); this.changed('Recovery loan received. $30 is repaid after each day, with no interest.'); return null;
+    if (this.state.phase !== 'planning' || this.state.cash >= 200 || this.state.debt > 0) return 'Hay un préstamo de recuperación de 600 $ cuando tienes menos de 200 $ y no hay otro préstamo pendiente.';
+    this.state.cash += 600; this.state.debt = 600; this.recordIncome(600, 'loan'); this.changed('Préstamo de recuperación recibido. Se devuelven 30 $ tras cada jornada, sin intereses.'); return null;
   }
-  rename(name: string): void { this.state.name = name.trim().slice(0, 28) || 'Little Rooftop'; this.changed(); }
+  rename(name: string): void { this.state.name = name.trim().slice(0, 28) || 'Pequeña azotea'; this.changed(); }
   setMusic(value: boolean): void { this.state.music = value; this.changed(); }
   welcome(): void { this.state.welcomed = true; this.changed(); }
-  reset(): void { this.rewardSavePending = false; this.pauseAfterCatchUp = null; this.catchingUp = false; this.backgrounded = false; this.awaySummary = null; this.speed = 1; this.incomeReceipts = []; this.state = createRestaurant(); this.paused = false; this.accumulator = 0; this.savedAt = 0; this.loadWarning = ''; this.changed('A fresh beginning. Make this rooftop your own.'); }
+  reset(): void { this.rewardSavePending = false; this.pauseAfterCatchUp = null; this.catchingUp = false; this.backgrounded = false; this.awaySummary = null; this.speed = 1; this.incomeReceipts = []; this.state = createRestaurant(); this.paused = false; this.accumulator = 0; this.savedAt = 0; this.loadWarning = ''; this.changed('Un comienzo nuevo. Haz tuya esta azotea.'); }
   readiness(): string[] {
     const errors: string[] = [];
-    if (!capacity(this.state)) errors.push('Build at least one bistro table.');
-    for (const dish of ['salad', 'burger'] as const) if (this.state.menu[dish].enabled && !this.state.furniture.some(f => f.kind === DISHES[dish].station)) errors.push(`Add a ${DISHES[dish].station === 'prep' ? 'prep counter' : 'grill'} for ${DISHES[dish].name.toLowerCase()}, or remove it from the menu.`);
-    if (this.state.cash < this.operatingCost() + 30) errors.push(`Keep $${this.operatingCost() + 30} for wages, rent and starting ingredients.`);
+    if (!capacity(this.state)) errors.push('Construye al menos una mesa bistró.');
+    for (const dish of ['salad', 'burger'] as const) if (this.state.menu[dish].enabled && !this.state.furniture.some(f => f.kind === DISHES[dish].station)) errors.push(`Add a ${DISHES[dish].station === 'prep' ? 'encimera de preparación' : 'grill'} for ${DISHES[dish].name.toLowerCase()}, or remove it from the menu.`);
+    if (this.state.cash < this.operatingCost() + 30) errors.push(`Keep $${this.operatingCost() + 30} para nóminas, alquiler e ingredientes iniciales.`);
     const layout = layoutError(this.state.furniture, width(this.state)); if (layout) errors.push(layout);
     return errors;
   }
   operatingCost(): number { return this.state.staff.reduce((sum, staff) => sum + staffWage(staff), 0) + (this.state.expanded ? 50 : 30); }
   open(): string | null {
-    if (this.state.phase !== 'planning') return 'The restaurant is already open.';
+    if (this.state.phase !== 'planning') return 'El restaurante ya está abierto.';
     const errors = this.readiness(); if (errors.length) return errors[0];
     Object.assign(this.state, { phase: 'service', renovation: false, elapsed: 0, nextArrival: 1, totals: freshTotals(), guests: [], dirty: [] });
-    this.startChallenges(); this.relocateStaff(); this.paused = false; this.accumulator = 0; this.changed('Doors open. Your team has it from here.'); return null;
+    this.startChallenges(); this.relocateStaff(); this.paused = false; this.accumulator = 0; this.changed('Puertas abiertas. Tu equipo se encarga.'); return null;
   }
   private startChallenges(): void {
     if (this.state.dailyChallenges.length) return;
@@ -233,12 +256,12 @@ export class RestaurantEngine {
     this.state.day++; this.state.phase = 'planning'; this.state.guests = []; this.state.dirty = []; this.state.elapsed = 0; this.state.nextArrival = 1; this.state.totals = freshTotals(); this.relocateStaff();
     this.state.renovation = false; this.incomeReceipts = []; this.state.dailyChallenges = [];
     const errors = this.readiness();
-    if (!renovate && !errors.length) { this.state.phase = 'service'; this.startChallenges(); this.event = `Day ${this.state.day}. Doors open again — yesterday’s receipt is in Ledger.`; }
-    else this.event = renovate ? 'Closed for renovation. Reopen whenever you are ready.' : `Waiting for the owner: ${errors[0]}`;
+    if (!renovate && !errors.length) { this.state.phase = 'service'; this.startChallenges(); this.event = `Jornada ${this.state.day}. Volvemos a abrir: el resumen de ayer está en el Libro mayor.`; }
+    else this.event = renovate ? 'Cerrado por obras. Vuelve a abrir cuando quieras.' : `Waiting for the owner: ${errors[0]}`;
   }
   /** Compatibility for older receipts; normal service rolls forward automatically. */
   nextDay(): void { if (this.state.phase === 'report') { this.beginNextDay(); this.changed(); } }
-  closeEarly(): void { if (this.state.phase === 'service') { this.state.renovation = true; this.state.elapsed = Math.max(DAY_LENGTH, this.state.elapsed); this.changed('Last orders, then renovation. Your team will finish serving before closing.'); } }
+  closeEarly(): void { if (this.state.phase === 'service') { this.state.renovation = true; this.state.elapsed = Math.max(DAY_LENGTH, this.state.elapsed); this.changed('Últimas rondas y después obras. Tu equipo terminará de servir antes de cerrar.'); } }
   private arrive(): void {
     const s = this.state;
     if (s.guests.length >= 20) return;
@@ -246,11 +269,11 @@ export class RestaurantEngine {
     for (const table of s.furniture.filter(f => f.kind === 'table')) for (let seat = 0; seat < 2; seat++) {
       if (!selected && !s.dirty.includes(`${table.id}:${seat}`) && !s.guests.some(g => g.tableId === table.id && g.seat === seat && g.stage !== 'leaving')) selected = { table, seat };
     }
-    if (!selected) { s.totals.missed++; this.event = 'A guest found no free seat. More tables or faster clearing would help.'; return; }
+    if (!selected) { s.totals.missed++; this.event = 'Un cliente no ha encontrado sitio. Más mesas o recoger más rápido ayudaría.'; return; }
     const dishes = (['salad', 'burger'] as const).filter(dish => s.menu[dish].enabled);
     const dish = dishes[Math.floor(this.random() * dishes.length)]; if (!dish) return;
     const price = s.menu[dish].price;
-    if (this.random() < Math.max(0, (price / DISHES[dish].fair - 1) * .7)) { s.totals.missed++; this.event = 'A guest thought the menu was too expensive.'; return; }
+    if (this.random() < Math.max(0, (price / DISHES[dish].fair - 1) * .7)) { s.totals.missed++; this.event = 'A un cliente le ha parecido cara la carta.'; return; }
     const route = this.route(entrance, accessPoints(selected.table)[selected.seat]); if (!route) return;
     route.push(seatPoint(selected.table, selected.seat));
     const special = isSpecialGuest(s.day, s.nextId);
@@ -262,7 +285,7 @@ export class RestaurantEngine {
     guest.stage = 'leaving'; guest.happy = happy; guest.timer = Math.max(0, guest.timer);
     guest.route = [access, ...(this.route(access, entrance) ?? []), { x: entrance.x, z: entrance.z + 1 }];
     if (!happy) {
-      this.state.totals.missed++; this.event = 'A guest waited too long. Another chef or server could help.';
+      this.state.totals.missed++; this.event = 'Un cliente ha esperado demasiado. Otro cocinero o camarero podría ayudar.';
       this.state.staff.filter(s => s.guestId === guest.id).forEach(resetStaff);
     }
   }
@@ -337,7 +360,7 @@ export class RestaurantEngine {
           for (const challenge of advanceDailyChallenges(s.dailyChallenges, guest, tip)) {
             s.cash += challenge.reward; s.lifetimeChallengeBonus += challenge.reward;
             this.recordIncome(challenge.reward, 'challenge');
-            this.event = `Daily challenge complete: ${challengeTitles[challenge.kind]}. +$${challenge.reward} automatically added.`;
+            this.event = `Desafío diario complete: ${challengeTitles[challenge.kind]}. +$${challenge.reward} añadido automáticamente.`;
             if (!this.catchingUp) this.rewardSavePending = true;
           }
         }
@@ -357,5 +380,35 @@ export class RestaurantEngine {
     this.beginNextDay(); this.changed();
   }
 }
-function browserStorage(): StorageAdapter | undefined { return typeof window === 'undefined' ? undefined : { getItem: key => window.localStorage.getItem(key), setItem: (key, value) => window.localStorage.setItem(key, value) }; }
+function browserStorage(): StorageAdapter | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const serverMode = window.location.pathname.startsWith('/pesadilla');
+  const saveUrl = `${import.meta.env.BASE_URL}api/save`;
+  let serverReady = false;
+  const adapter: StorageAdapter = {
+    getItem: key => window.localStorage.getItem(key),
+    setItem: (key, value) => {
+      window.localStorage.setItem(key, value);
+      if (serverReady) void fetch(saveUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: value, keepalive: true }).catch(() => {});
+    },
+  };
+  if (serverMode) {
+    void fetch(saveUrl)
+      .then(response => {
+        if (response.status === 401) { window.location.href = `${import.meta.env.BASE_URL}login`; throw new Error('unauthorized'); }
+        return response.ok ? response.text() : '';
+      })
+      .then(raw => {
+        const applied = restaurant.hydrate(raw || null);
+        serverReady = true;
+        if (!applied) restaurant.save();
+      })
+      .catch(() => { serverReady = false; });
+    window.addEventListener('pagehide', () => {
+      if (serverReady) void fetch(saveUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(restaurant.state), keepalive: true }).catch(() => {});
+    });
+  }
+  return adapter;
+}
+export const restaurant = new RestaurantEngine(browserStorage());
 export const restaurant = new RestaurantEngine(browserStorage());

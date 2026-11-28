@@ -16,11 +16,11 @@ function start(mode: Mode = 'solo', practice = false): KitchenEngine {
   const game = new KitchenEngine(); game.select(0, mode); game.start(practice); tick(game, 10); return game;
 }
 
-describe('diner emotion cues use real service and patience', () => {
-  it('does not show an emotion on a comfortable waiting guest', () => {
+describe('comensal emoción señales usar real servicio y paciencia', () => {
+  it('hace ningún muestra un emoción en un cómodo espera cliente', () => {
     const game = start(); expect(sampleDinerEmotion(game.dining.guests[0], game.state.elapsed, false).kind).toBeNull();
   });
-  it.each(['solo', 'coop'] as const)('shows exactly the first matching %s guest’s thank-you with scoring unchanged', mode => {
+  it.each(['solo', 'coop'] as const)('muestra exactamente el agradecimiento del primer cliente %s coincidente sin cambiar la puntuación', mode => {
     const game = start(mode); tick(game, SHIFTS[0].service[mode].arrivalSeconds);
     const salads = game.dining.guests.filter(g => g.recipe === 'salad'); expect(salads).toHaveLength(2);
     const original = game.state.orders.find(o => o.id === salads[0].id)!;
@@ -43,13 +43,13 @@ describe('diner emotion cues use real service and patience', () => {
       expect(game.state.missed).toBe(0); expect(game.state.penalties).toBe(0);
     }
   });
-  it('includes exactly 20% remaining and immediately changes anger into thanks on service', () => {
+  it('incluye exactamente 20% pendiente y inmediatamente cambios enfado en gracias en servicio', () => {
     const game = start(); const guest = game.dining.guests[0]; guest.patience = .2;
     expect(sampleDinerEmotion(guest, game.state.elapsed, false).kind).toBe('angry');
     serve(game, 'salad'); expect(sampleDinerEmotion(guest, game.state.elapsed, false).kind).toBe('happy');
     tick(game, 3.1); expect(sampleDinerEmotion(guest, game.state.elapsed, false).kind).toBeNull();
   });
-  it('stays angry through timeout and departure without delaying penalties or adding dirty dishes', () => {
+  it('permanece enfadado mediante tiempo de espera y salida sin retrasar penalizaciones o unñadir sucio platos', () => {
     const game = start(); const guest = game.dining.guests[0]; game.state.orders[0].remaining = .001;
     tick(game, .02); expect(guest.outcome).toBe('missed'); expect(game.state.penalties).toBe(20);
     expect(sampleDinerEmotion(guest, game.state.elapsed, false).kind).toBe('angry');
@@ -57,19 +57,19 @@ describe('diner emotion cues use real service and patience', () => {
     tick(game, 14); expect(game.dining.guests.includes(guest)).toBe(false); expect(game.state.dirty).toBe(0);
     expect(sampleDinerEmotion(guest, game.state.elapsed, false).kind).toBeNull();
   });
-  it('does not thank a guest for an unmatched or incomplete dish', () => {
+  it('hace ningún gracias un cliente para un sin emparejar o incompleto plato', () => {
     const game = start('solo', true); serve(game, 'burger');
     const chef = game.state.chefs[0]; chef.held = { kind: 'plate', parts: ['lettuce:chopped'] };
     game.interact(chef, game.state.stations.find(s => s.kind === 'serve')!);
     expect(sampleDinerEmotion(game.dining.guests[0], game.state.elapsed, false).kind).toBeNull();
     expect(game.state.served).toBe(0);
   });
-  it('shows early-service thanks while entering and again when the meal arrives at the seat', () => {
+  it('muestra inicio del servicio gracias mientras entrando y de nuevo cuando el comida llega en el asiento', () => {
     const game = new KitchenEngine(); game.start(); const guest = game.dining.guests[0]; serve(game, 'salad');
     expect(guest.stage).toBe('entering'); expect(sampleDinerEmotion(guest, 0, false).kind).toBe('happy');
     tick(game, 7); expect(guest.stage).toBe('eating'); expect(sampleDinerEmotion(guest, game.state.elapsed, false).kind).toBe('happy');
   });
-  it('never renders offscreen reservations, and remembers an early delivery until seated', () => {
+  it('nunca renderiza fuera de pantalla reservas, y recuerda un antes entrega hasta sentado', () => {
     const room = new DiningRoom();
     const orders = Array.from({ length: 9 }, (_, i) => ({ id: i + 1, recipe: 'salad' as const, remaining: 100, duration: 100 }));
     orders.forEach(o => room.order(o, 0)); const queued = room.guests[8]; room.serve(queued.id, 0);
@@ -85,13 +85,13 @@ describe('diner emotion cues use real service and patience', () => {
     expect(sampleDinerEmotion(game.dining.guests[0], game.state.elapsed, false).kind).toBeNull();
     serve(game, 'salad'); expect(sampleDinerEmotion(game.dining.guests[0], game.state.elapsed, true).kind).toBe('happy');
   });
-  it('freezes the thank-you pop/fade and angry threshold while paused', () => {
+  it('congela el de agradecimiento aparición/desvanecimiento y enfadado umbral mientras en pausa', () => {
     const game = start(); const guest = game.dining.guests[0]; serve(game, 'salad'); tick(game, .12);
     const pose = sampleDinerEmotion(guest, game.state.elapsed, false); game.pause(true); tick(game, 20);
     expect(sampleDinerEmotion(guest, game.state.elapsed, false)).toEqual(pose);
     game.pause(false); tick(game, 3); expect(sampleDinerEmotion(guest, game.state.elapsed, false).kind).toBeNull();
   });
-  it('reduced motion retains static expressive states without pop, lift or fading', () => {
+  it('reducido movimiento conserva estático expresivo estados sin aparición, elevación o desvaneciéndose', () => {
     const game = start(); const guest = game.dining.guests[0]; serve(game, 'salad'); const time = game.state.elapsed;
     const still = { kind: 'happy', opacity: 1, scale: 1, lift: 0 };
     expect(sampleDinerEmotion(guest, time, true)).toEqual(still);

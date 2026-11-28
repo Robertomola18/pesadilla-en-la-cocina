@@ -10,7 +10,7 @@ export interface CashReceipt {
 export const RECEIPT_SECONDS = 2.4;
 export const CASH_COUNT_SECONDS = .7;
 export const CASH_NOTICE_SECONDS = 2;
-export const incomeLabels = { service: 'Payment', sale: 'Furniture sold', milestone: 'Milestone', challenge: 'Daily challenge', loan: 'Loan received', income: 'Cash received' } as const;
+export const incomeLabels = { service: 'Pago', sale: 'Mueble vendido', milestone: 'Hito', challenge: 'Desafío diario', loan: 'Préstamo recibido', income: 'Efectivo recibido' } as const;
 export type CashNotice = { id: number; amount: number; tip: number; source: keyof typeof incomeLabels };
 
 /** Visual-only counter. Expenses apply immediately, even during an unfinished income count-up. */

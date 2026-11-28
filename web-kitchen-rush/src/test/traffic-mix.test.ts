@@ -3,31 +3,31 @@ import { TrafficMix } from '@/management/traffic-mix';
 import { cityLoop, sampleStreet, CITY_CARS } from '@/management/city-motion';
 const cars = (x = 6.3, z = 19) => Array.from({ length: CITY_CARS }, () => ({ pose: { x, z, yaw: 0 } }));
 
-describe('quiet spatial traffic mix', () => {
-  it('fades with terrace distance, silences distant cars and bounds the combined level', () => {
+describe('silencioso espacial tráfico mezcla', () => {
+  it('se desvanece con terraza distancia, silencia lejano coches y límites el combinado nivel', () => {
     const mix = new TrafficMix(); mix.step(cars(), 10, 1, 0, .1, false);
     const near = mix.voices[0].gain;
     expect(near).toBeGreaterThan(0); expect(mix.voices.reduce((sum, v) => sum + v.gain, 0)).toBeLessThanOrEqual(.220001);
     mix.step(cars(6.3, 30), 10, 1, 0, .1, false); expect(mix.voices[0].gain).toBeLessThan(near);
     mix.step(cars(6.3, 40), 10, 1, 0, .1, false); expect(mix.voices.every(v => v.gain === 0)).toBe(true);
   });
-  it('pans with the actual camera right vector including rotated views', () => {
+  it('desplaza con el real cámara derecha vector incluido rotated vistas', () => {
     const mix = new TrafficMix(); mix.step(cars(14, 19), 10, 1, 0, .1, false); const right = mix.voices[0].pan;
     mix.step(cars(14, 19), 10, -1, 0, .1, false); expect(mix.voices[0].pan).toBe(-right);
     mix.step(cars(14, 19), 10, 0, 1, .1, false); expect(mix.voices[0].pan).toBeGreaterThan(0);
     expect(mix.voices.every(v => Math.abs(v.pan) <= .85 && v.rate > .9 && v.rate < 1.1)).toBe(true);
   });
-  it('moves the listening position when the terrace expands', () => {
+  it('mueve el escuchando posición cuando el terraza expande', () => {
     const mix = new TrafficMix(); mix.step(cars(9.1, 19), 14, 1, 0, .1, false); expect(mix.voices[0].pan).toBeCloseTo(0);
   });
-  it('does not honk initially, repeatedly inside the near zone, or on reset/resume', () => {
+  it('hace ningún tocar el claxon inicialmente, repetidamente dentro el cerca zona, o en reinicio/reanudar', () => {
     const mix = new TrafficMix();
     for (let i = 0; i < 200; i++) expect(mix.step(cars(), 10, 1, 0, .1, false)).toBe(-1);
     mix.step(cars(6.3, 30), 10, 1, 0, .1, false);
     expect(mix.step(cars(), 10, 1, 0, .1, false)).toBe(0);
     mix.reset(); expect(mix.step(cars(), 10, 1, 0, .1, false)).toBe(-1);
   });
-  it('allows only one fresh pass per cooldown, regardless of simultaneous cars', () => {
+  it('permite individual uno nuevo paso por enfriamiento, independientemente de simultáneo coches', () => {
     const mix = new TrafficMix();
     for (let i = 0; i < 35; i++) mix.step(cars(6.3, 30), 10, 1, 0, .1, false);
     expect(mix.step(cars(), 10, 1, 0, .1, false)).toBe(0);
@@ -35,7 +35,7 @@ describe('quiet spatial traffic mix', () => {
     for (let i = 0; i < 150; i++) mix.step(cars(6.3, 30), 10, 1, 0, .1, false);
     expect(mix.step(cars(), 10, 1, 0, .1, false)).toBe(0);
   });
-  it('subdues engines and suppresses horns while building', () => {
+  it('atenúun motores y suprime cláxones mientras construcción', () => {
     const mix = new TrafficMix(), actors = cars(6.3, 24);
     mix.step(actors, 10, 1, 0, .1, false); const normal = mix.voices[0].gain;
     mix.step(actors, 10, 1, 0, .1, true); expect(mix.voices[0].gain).toBeCloseTo(normal * .45);

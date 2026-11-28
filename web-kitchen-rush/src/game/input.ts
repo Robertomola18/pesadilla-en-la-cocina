@@ -1,5 +1,5 @@
 import type { PlayerInput } from './types';
-const GAME_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'KeyF', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyK', 'KeyL', 'KeyJ']);
+const GAME_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'KeyF', 'Espacio', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyK', 'KeyL', 'KeyJ']);
 /** Independent key state supports two chefs simultaneously; pick-up and dash are edge-triggered. */
 export class KitchenInput {
   keys = new Set<string>();
@@ -21,7 +21,7 @@ export class KitchenInput {
   clear(): void { this.keys.clear(); this.pressed.clear(); this.touch = { x: 0, y: 0, work: false, pick: false, dash: false }; }
   read(): PlayerInput[] {
     const key = (code: string) => this.keys.has(code) ? 1 : 0;
-    const inputs = [{ x: key('KeyD') - key('KeyA') + this.touch.x, y: key('KeyW') - key('KeyS') + this.touch.y, pick: this.pressed.has('KeyE') || this.touch.pick, work: this.keys.has('KeyF') || this.touch.work, dash: this.pressed.has('Space') || this.touch.dash }, { x: key('ArrowRight') - key('ArrowLeft'), y: key('ArrowUp') - key('ArrowDown'), pick: this.pressed.has('KeyK'), work: this.keys.has('KeyL'), dash: this.pressed.has('KeyJ') }];
+    const inputs = [{ x: key('KeyD') - key('KeyA') + this.touch.x, y: key('KeyW') - key('KeyS') + this.touch.y, pick: this.pressed.has('KeyE') || this.touch.pick, work: this.keys.has('KeyF') || this.touch.work, dash: this.pressed.has('Espacio') || this.touch.dash }, { x: key('ArrowRight') - key('ArrowLeft'), y: key('ArrowUp') - key('ArrowDown'), pick: this.pressed.has('KeyK'), work: this.keys.has('KeyL'), dash: this.pressed.has('KeyJ') }];
     this.pressed.clear(); this.touch.pick = false; this.touch.dash = false; return inputs;
   }
   dispose(): void { window.removeEventListener('keydown', this.down); window.removeEventListener('keyup', this.up); window.removeEventListener('blur', this.blur); this.clear(); }

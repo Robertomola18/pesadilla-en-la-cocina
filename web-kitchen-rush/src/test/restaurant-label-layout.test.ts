@@ -8,19 +8,19 @@ const noOverlaps = (points: LabelPoint[]): void => {
     expect(Math.abs(a.x - b.x) >= (a.width + b.width) / 2 || Math.abs(a.y - b.y) >= (a.height + b.height) / 2).toBe(true);
   }
 };
-describe('head-anchored satisfaction meter layout', () => {
-  it('leaves isolated labels at their own heads', () => {
+describe('anclado un la cabeza satisfacción medidor distribución', () => {
+  it('venta aislado etiquetas en su propio cabezas', () => {
     const points = [point('a', 20, 100), point('b', 110, 100)];
     expect(separateLabels(points)).toEqual(points.map(p => ({ ...p, lift: 0 })));
   });
-  it('lifts a neighboring label rather than concealing it and retains its head offset', () => {
+  it('levanta un vecino etiqueta en lugar de que ocultar ello y conserva su cabeza desplazamiento', () => {
     const points = [point('a', 143, 370), point('b', 165, 374)], original = structuredClone(points);
     const result = separateLabels(points); noOverlaps(result);
     expect(result.find(p => p.id === 'a')!.lift).toBe(19);
     expect(points).toEqual(original);
     for (const label of result) expect(label.y + label.lift).toBe(points.find(p => p.id === label.id)!.y);
   });
-  it('is deterministic for coincident guests and separates dense multi-table groups', () => {
+  it('es determinista para coincidente clientes y separa denso multimesa grupos', () => {
     const points = Array.from({ length: 20 }, (_, i) => point(`guest-${i}`, 80 + i % 4 * 36, 300 + i % 3 * 8));
     const forward = separateLabels(points), reverse = separateLabels([...points].reverse());
     expect(forward).toEqual(reverse); noOverlaps(forward);

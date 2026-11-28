@@ -16,9 +16,9 @@ const orders: Order[] = [
   { id: 3, recipe: 'burger', remaining: 15, duration: 100 },
 ];
 
-test('lists the actual dishes, ingredients, preparation and base points even without tickets', async () => {
+test('listas el real platos, ingredientes, preparación y base puntos incluso sin tickets', async () => {
   const screen = await render(<MenuBoard orders={[]} practice={false} />);
-  const board = screen.getByRole('complementary', { name: 'Kitchen menu' });
+  const board = screen.getByRole('complementary', { name: 'Carta de cocina' });
   for (const recipe of Object.keys(RECIPES) as Recipe[]) {
     const dish = board.getByRole('article', { name: RECIPES[recipe].name });
     await expect.element(dish.getByRole('heading')).toHaveTextContent(RECIPES[recipe].name);
@@ -26,15 +26,15 @@ test('lists the actual dishes, ingredients, preparation and base points even wit
     expect(dish.getByRole('list').getByRole('img').all()).toHaveLength(RECIPES[recipe].parts.length);
     await expect.element(dish.getByText('No orders', { exact: true })).toBeVisible();
   }
-  await expect.element(board.getByRole('article', { name: 'Rooftop burger' }).getByText('Chop + grill', { exact: false })).toBeVisible();
-  await expect.element(board.getByRole('article', { name: 'Garden salad' }).getByText('ChopPlateServe', { exact: true })).toBeVisible();
+  await expect.element(board.getByRole('article', { name: 'Hamburguesa de la azotea' }).getByText('Cortar + grill', { exact: false })).toBeVisible();
+  await expect.element(board.getByRole('article', { name: 'Ensalada de huerta' }).getByText('ChopPlateServe', { exact: true })).toBeVisible();
 });
 
-test('counts multiple matching tickets and updates after serve, timeout and restart', async () => {
+test('cuenta múltiples coincidente tickets y actualiza tras servir, tiempo de espera y reinicio', async () => {
   const game = new KitchenEngine(); game.start(); game.state.orders = orders.map(order => ({ ...order })); game.state.nextId = 4;
   const screen = await render(<GameHUD state={{ ...game.state }} />);
-  const board = screen.getByRole('complementary', { name: 'Kitchen menu' });
-  const salad = board.getByRole('article', { name: 'Garden salad' });
+  const board = screen.getByRole('complementary', { name: 'Carta de cocina' });
+  const salad = board.getByRole('article', { name: 'Ensalada de huerta' });
   await expect.element(salad.getByText('2 ordered')).toBeVisible();
   const chef = game.state.chefs[0]; chef.held = { kind: 'plate', parts: [...RECIPES.salad.parts] };
   game.interact(chef, game.state.stations.find(station => station.kind === 'serve')!);
@@ -55,25 +55,25 @@ test('counts multiple matching tickets and updates after serve, timeout and rest
 test.each([0, 1, 2])('keeps the full cookable menu in shift %i and practice', async level => {
   const game = new KitchenEngine(); game.state.level = level; game.start(true);
   const screen = await render(<GameHUD state={game.state} />);
-  const board = screen.getByRole('complementary', { name: 'Kitchen menu' });
+  const board = screen.getByRole('complementary', { name: 'Carta de cocina' });
   expect(board.getByRole('article').all()).toHaveLength(2);
-  await expect.element(board.getByText('Practice any dish. Serve at the right hatch.')).toBeVisible();
-  await expect.element(board.getByRole('article', { name: 'Garden salad' }).getByText('1 ordered')).toBeVisible();
-  await expect.element(board.getByRole('article', { name: 'Rooftop burger' }).getByText('No orders')).toBeVisible();
+  await expect.element(board.getByText('Practica cualquier plato. Sirve en la ventanilla correcta.')).toBeVisible();
+  await expect.element(board.getByRole('article', { name: 'Ensalada de huerta' }).getByText('1 ordered')).toBeVisible();
+  await expect.element(board.getByRole('article', { name: 'Hamburguesa de la azotea' }).getByText('No orders')).toBeVisible();
 });
 
-test('collapses and opens with the keyboard without triggering a chef dash or pausing', async () => {
+test('se colapsa y abre con el teclado sin activar un cocinero arrancada o pausar', async () => {
   const onPause = vi.fn(); const input = new KitchenInput(() => true, onPause);
   try {
     const screen = await render(<MenuBoard orders={orders} practice={false} />);
-    await screen.getByRole('button', { name: 'Hide kitchen menu' }).click();
-    const show = screen.getByRole('button', { name: 'Show kitchen menu' });
+    await screen.getByRole('button', { name: 'Ocultar carta de cocina' }).click();
+    const show = screen.getByRole('button', { name: 'Mostrar carta de cocina' });
     await expect.element(show).toHaveAttribute('aria-expanded', 'false');
     show.element().focus();
     await userEvent.keyboard(' ');
-    await expect.element(screen.getByRole('button', { name: 'Hide kitchen menu' })).toHaveAttribute('aria-expanded', 'true');
+    await expect.element(screen.getByRole('button', { name: 'Ocultar carta de cocina' })).toHaveAttribute('aria-expanded', 'true');
     expect(input.read()[0].dash).toBe(false); expect(onPause).not.toHaveBeenCalled();
-    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{Entrar}');
     await expect.element(show).toBeVisible();
     await expect.element(show).toHaveFocus();
     await userEvent.keyboard('w');
@@ -84,7 +84,7 @@ test('collapses and opens with the keyboard without triggering a chef dash or pa
     await show.click();
     await userEvent.keyboard(' ');
     expect(input.read()[0].dash).toBe(true);
-    await expect.element(screen.getByRole('button', { name: 'Hide kitchen menu' })).toHaveAttribute('aria-expanded', 'true');
+    await expect.element(screen.getByRole('button', { name: 'Ocultar carta de cocina' })).toHaveAttribute('aria-expanded', 'true');
   } finally { input.dispose(); }
 });
 
@@ -92,25 +92,25 @@ test.each([320, 390])('starts compact at %ipx, expands within the viewport and p
   await page.viewport(width, 844);
   const game = new KitchenEngine(); game.start();
   const screen = await render(<GameHUD state={game.state} />);
-  const show = screen.getByRole('button', { name: 'Show kitchen menu' });
+  const show = screen.getByRole('button', { name: 'Mostrar carta de cocina' });
   await expect.element(show).toHaveAttribute('aria-expanded', 'false');
   await show.click();
-  const board = screen.getByRole('complementary', { name: 'Kitchen menu' });
+  const board = screen.getByRole('complementary', { name: 'Carta de cocina' });
   const rect = board.element().getBoundingClientRect();
   expect(rect.left).toBeGreaterThanOrEqual(0); expect(rect.right).toBeLessThanOrEqual(width);
-  expect(rect.top).toBeGreaterThan(screen.getByRole('region', { name: 'Active orders' }).element().getBoundingClientRect().bottom);
+  expect(rect.top).toBeGreaterThan(screen.getByRole('region', { name: 'Pedidos activos' }).element().getBoundingClientRect().bottom);
   expect(rect.bottom).toBeLessThan(844 - 260);
   expect(board.element().scrollWidth).toBeLessThanOrEqual(board.element().clientWidth);
-  await expect.element(board.getByRole('article', { name: 'Rooftop burger' })).toBeVisible();
-  await screen.getByRole('button', { name: 'Hide kitchen menu' }).click();
+  await expect.element(board.getByRole('article', { name: 'Hamburguesa de la azotea' })).toBeVisible();
+  await screen.getByRole('button', { name: 'Ocultar carta de cocina' }).click();
   expect(game.state.paused).toBe(false); expect(game.state.time).toBe(180);
 });
 
-test('switching to a short screen collapses the menu and keeps expanded content scrollable', async () => {
+test('cambiar un un corto pantalla se colapsa el carta y mantiene amplada contenido desplazable', async () => {
   const screen = await render(<MenuBoard orders={orders} practice={false} />);
   await page.viewport(844, 390);
-  await screen.getByRole('button', { name: 'Show kitchen menu' }).click();
-  const board = screen.getByRole('complementary', { name: 'Kitchen menu' });
+  await screen.getByRole('button', { name: 'Mostrar carta de cocina' }).click();
+  const board = screen.getByRole('complementary', { name: 'Carta de cocina' });
   expect(board.element().getBoundingClientRect().bottom).toBeLessThan(390);
   const content = board.element().querySelector('[data-state="open"][id]')!;
   expect(content.scrollHeight).toBeGreaterThan(content.clientHeight);

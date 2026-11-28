@@ -15,29 +15,29 @@ it.each(['solo', 'coop'] as const)('%s briefing and ticket bars use each selecte
     game.state.level = level;
     const pace = SHIFTS[level].service[mode];
     await screen.rerender(<Briefing state={{ ...game.state }} go={() => {}} start={begin} />);
-    const note = screen.getByRole('note', { name: 'Service pace' });
+    const note = screen.getByRole('note', { name: 'Ritmo de servicio' });
     await expect.element(note).toHaveTextContent(`Arrivals every ${pace.arrivalSeconds}s · Guests wait ${pace.patienceSeconds}s`);
     await expect.element(note).toHaveTextContent('Up to 4 open orders. Fast service brings guests sooner.');
-    await expect.element(note).toHaveTextContent('Practice has no time limits.');
-    await screen.getByRole('button', { name: 'Start shift', exact: true }).click();
+    await expect.element(note).toHaveTextContent('La práctica no tiene límite de tiempo.');
+    await screen.getByRole('button', { name: 'Empezar turno', exact: true }).click();
     expect(begin).toHaveBeenLastCalledWith(false);
-    await screen.getByRole('button', { name: 'Practice first', exact: true }).click();
+    await screen.getByRole('button', { name: 'Practicar primero', exact: true }).click();
     expect(begin).toHaveBeenLastCalledWith(true);
     game.start();
     for (let frame = 0; frame < 100; frame++) game.update(.02, []);
     await screen.rerender(<GameHUD state={{ ...game.state }} />);
     for (const recipe of ['salad', 'burger'] as const) {
-      const bar = screen.getByRole('progressbar', { name: `${RECIPES[recipe].name} patience` });
+      const bar = screen.getByRole('progressbar', { name: `${RECIPES[recipe].name} paciencia` });
       await expect.element(bar).toHaveAttribute('max', String(pace.patienceSeconds));
       expect(Number(bar.element().getAttribute('value'))).toBeCloseTo(pace.patienceSeconds - 2);
     }
   }
 });
 
-it('updates the briefing timings immediately when switching modes', async () => {
+it('actualiza el preparación tiempos inmediatamente cuando cambiar modos', async () => {
   const game = new KitchenEngine(); game.state.level = 2;
   const screen = await render(<Briefing state={{ ...game.state }} go={() => {}} start={() => {}} />);
-  const note = screen.getByRole('note', { name: 'Service pace' });
+  const note = screen.getByRole('note', { name: 'Ritmo de servicio' });
   await expect.element(note).toHaveTextContent('Arrivals every 17s · Guests wait 70s');
   game.state.mode = 'coop';
   await screen.rerender(<Briefing state={{ ...game.state }} go={() => {}} start={() => {}} />);

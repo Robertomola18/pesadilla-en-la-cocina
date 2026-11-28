@@ -45,28 +45,28 @@ async function unlock(): Promise<void> {
   for (let i = 0; i < 8; i++) await Promise.resolve();
 }
 
-describe('contact audio lifecycle', () => {
-  it('loads once after a gesture and trims silence to align the attack with contact', async () => {
+describe('contacto audio ciclo de vida', () => {
+  it('carga una vez tras un gesto y recorta silencio un alinear el ataque con contacto', async () => {
     expect(fetchAudio).not.toHaveBeenCalled(); await unlock(); events.dispatchEvent(new Event('keydown'));
     expect(fetchAudio).toHaveBeenCalledOnce(); expect(fetchAudio.mock.calls[0][0]).toBe(AUDIO.chop);
     engine.onSound('chop'); expect(context.voices).toHaveLength(1);
     expect(context.voices[0].start).toHaveBeenCalledWith(10, .016);
     expect(context.voices[0].stop).toHaveBeenCalledWith(10.19);
   });
-  it('lets simultaneous co-op contacts play independently and releases ended nodes', async () => {
+  it('permite simultáneo cooperativo contactos jugar por separado y suelta terminado nodos', async () => {
     await unlock(); engine.onSound('chop'); engine.onSound('chop');
     expect(context.voices).toHaveLength(2);
     expect(context.voices[0].playbackRate.value).not.toBe(context.voices[1].playbackRate.value);
     context.voices[0].onended?.(); expect(context.voices[0].disconnect).toHaveBeenCalledOnce();
     engine.pause(true); expect(context.voices[0].stop).toHaveBeenCalledTimes(1); expect(context.voices[1].stop).toHaveBeenCalledTimes(2);
   });
-  it('stops existing chopping tails on mute, restart and navigation', async () => {
+  it('detiene existentes corte colas en silenciar, reinicio y navegación', async () => {
     await unlock(); engine.onSound('chop'); engine.setAudio('sound', false); expect(context.voices[0].stop).toHaveBeenCalledTimes(2);
     engine.setAudio('sound', true); engine.state.elapsed = 1; engine.notify(); engine.onSound('chop');
     engine.start(true); expect(context.voices[1].stop).toHaveBeenCalledTimes(2);
     engine.onSound('chop'); engine.setPhase('menu'); expect(context.voices[2].stop).toHaveBeenCalledTimes(2);
   });
-  it('uses an immediate local percussive fallback if the sound file cannot load', async () => {
+  it('usa un inmediato local percusivo alternativa si el sonido archivo ningún puede carga', async () => {
     fetchAudio.mockRejectedValueOnce(new Error('offline')); await unlock(); engine.onSound('chop');
     expect(context.voices).toHaveLength(0); expect(context.tones).toHaveLength(1);
     expect(context.tones[0].start).toHaveBeenCalled(); expect(console.warn).toHaveBeenCalledOnce();

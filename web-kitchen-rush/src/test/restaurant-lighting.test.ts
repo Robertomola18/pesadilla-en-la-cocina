@@ -4,13 +4,13 @@ import { WeatherAnimation } from '@/management/weather';
 import { cityDelta } from '@/management/city-motion';
 import { CELL } from '@/management/types';
 
-describe('automatic neighborhood lighting', () => {
-  it('switches off in sunshine and illuminates dusk and dark rain', () => {
+describe('automático barrio iluminación', () => {
+  it('cambia apagado en sol y ilumina anochecer y oscuro lluvia', () => {
     expect(cityLightLevel(1, 0)).toBe(0);
     expect(cityLightLevel(0, 0)).toBeGreaterThan(.98);
     expect(cityLightLevel(0, 1)).toBe(1);
   });
-  it('fades continuously through the photocell threshold', () => {
+  it('se desvanece continuously mediante el fotocélula umbral', () => {
     let before = cityLightLevel(1, 0);
     for (let i = 1; i <= 100; i++) {
       const level = cityLightLevel(1 - i / 100, i / 100);
@@ -18,12 +18,12 @@ describe('automatic neighborhood lighting', () => {
       expect(level).toBeGreaterThanOrEqual(0); expect(level).toBeLessThanOrEqual(1); before = level;
     }
   });
-  it('follows the existing auto cycle instead of a competing day clock', () => {
+  it('sigue el existentes automático ciclo en cambio de un competir jornada reloj', () => {
     const weather = new WeatherAnimation();
     const levelAt = (seconds: number) => { for (let i = 0; i < seconds * 10; i++) weather.update(.1, 'auto', false); return cityLightLevel(weather.sun, weather.rain); };
     expect(levelAt(34)).toBe(0); expect(levelAt(38)).toBe(1); expect(levelAt(34)).toBeGreaterThan(.98);
   });
-  it('bounds slow shimmer, staggers colors, and stays steady with reduced motion', () => {
+  it('límites lento brillo, escalona colores, y permanece constante con reducido movimiento', () => {
     for (let t = 0; t < 60; t += .1) for (let channel = 0; channel < 3; channel++) {
       const value = neonShimmer(t, channel, false);
       expect(value).toBeGreaterThanOrEqual(.88); expect(value).toBeLessThanOrEqual(1);
@@ -39,7 +39,7 @@ describe('automatic neighborhood lighting', () => {
     expect(neonShimmer(weather.time, 0, reason === 'reduced')).toBe(before);
     expect(cityLightLevel(weather.sun, weather.rain)).toBe(1);
   });
-  it('manual preview works while paused and a fresh weather state clears old lighting time', () => {
+  it('manual vista previa funciona mientras en pausa y un nuevo tiempo estado limpia antiguo iluminación tiempo', () => {
     const weather = new WeatherAnimation(); weather.update(0, 'sun', false);
     expect(cityLightLevel(weather.sun, weather.rain)).toBe(0);
     weather.update(0, 'rain', false); expect(cityLightLevel(weather.sun, weather.rain)).toBe(1);

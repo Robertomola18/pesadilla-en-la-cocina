@@ -4,7 +4,7 @@ import { accessPoints, occupied, placementError } from '@/management/layout';
 import { CATALOG, CELL, HEIGHT, createRestaurant, type Furniture, type FurnitureKind } from '@/management/types';
 
 const table: Furniture = { id: -1, kind: 'table', x: 0, z: 7, rotation: 0 };
-describe('furniture alignment grid', () => {
+describe('muebles alineación cuadrícula', () => {
   it.each([10, 14])('covers all %s columns with one boundary per cell and no diagonals', columns => {
     const lines = gridSegments(columns);
     expect(lines.length).toBe((columns + HEIGHT + 2) * 2);
@@ -32,21 +32,21 @@ describe('furniture alignment grid', () => {
       expect(z * CELL).toBeGreaterThan(bounds.back); expect(z * CELL).toBeLessThan(bounds.front);
     }
   });
-  it('keeps the square footprint snapped while rotating approach sockets', () => {
+  it('mantiene el casilla huella ajustado mientras girando aproximación enchufes', () => {
     for (let rotation = 0; rotation < 4; rotation++) {
       expect(footprintBounds({ ...table, rotation })).toEqual(footprintBounds(table));
       expect(accessPoints({ ...table, rotation })).toHaveLength(2);
     }
     expect(accessPoints({ ...table, rotation: 1 })).not.toEqual(accessPoints(table));
   });
-  it('guides follow the draft cell edges and expand with the terrace', () => {
+  it('guícomo siguen el borrador casilla bordes y ampliar con el terraza', () => {
     const item = { ...table, x: 10 }, bounds = footprintBounds(item);
     const guides = alignmentSegments(item, 14);
     expect(guides[0][0]).toBe(bounds.left); expect(guides[1][0]).toBe(bounds.left);
     expect(guides[2][2]).toBe(bounds.back); expect(guides[3][2]).toBe(bounds.back);
     expect(guides[3][0]).toBe((14 - .5) * CELL);
   });
-  it('uses existing collision/aisle rules and does not mutate state while previewing', () => {
+  it('usa existentes colisión/pasillo reglas y hace ningún mutar estado mientras previsualizando', () => {
     const state = createRestaurant(), before = structuredClone(state);
     expect(placementError(state, table)).toBeNull();
     expect(placementError(state, { ...table, x: 5, z: 4 })).toContain('occupied');

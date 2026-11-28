@@ -4,13 +4,13 @@ import { MAX_ACTIVE_ORDERS, RECIPES, SHIFTS } from '@/game/config';
 import type { Mode } from '@/game/types';
 
 const cases = [
-  { level: 0, mode: 'solo', arrival: 28, patience: 110 },
-  { level: 1, mode: 'solo', arrival: 22, patience: 90 },
-  { level: 2, mode: 'solo', arrival: 17, patience: 70 },
-  { level: 0, mode: 'coop', arrival: 20, patience: 85 },
-  { level: 1, mode: 'coop', arrival: 16, patience: 70 },
-  { level: 2, mode: 'coop', arrival: 12, patience: 55 },
-] satisfies { level: number; mode: Mode; arrival: number; patience: number }[];
+  { level: 0, mode: 'solo', arrival: 28, paciencia: 110 },
+  { level: 1, mode: 'solo', arrival: 22, paciencia: 90 },
+  { level: 2, mode: 'solo', arrival: 17, paciencia: 70 },
+  { level: 0, mode: 'coop', arrival: 20, paciencia: 85 },
+  { level: 1, mode: 'coop', arrival: 16, paciencia: 70 },
+  { level: 2, mode: 'coop', arrival: 12, paciencia: 55 },
+] satisfies { level: number; mode: Mode; arrival: number; paciencia: number }[];
 
 function start(level: number, mode: Mode, practice = false): KitchenEngine {
   const game = new KitchenEngine();
@@ -29,19 +29,19 @@ function serveFirst(game: KitchenEngine): number {
   return order.id;
 }
 
-describe.each(cases)('$mode shift $level service pacing', ({ level, mode, arrival, patience }) => {
-  it('uses the configured patience and interval from the first scheduled arrival onwards', () => {
+describe.each(cases)('$mode shift $level service pacing', ({ level, mode, arrival, paciencia }) => {
+  it('usa la paciencia y el intervalo configurados desde la primera llegada programada en adelante', () => {
     const game = start(level, mode);
     expect(game.state.orders.map(o => [o.recipe, o.duration, o.remaining])).toEqual([
-      ['salad', patience, patience], ['burger', patience, patience],
+      ['salad', paciencia, paciencia], ['burger', paciencia, paciencia],
     ]);
     expect(game.state.nextOrder).toBe(arrival);
     tick(game, arrival - .02); expect(game.state.orders).toHaveLength(2);
     tick(game, .04); expect(game.state.orders).toHaveLength(3);
-    const third = game.state.orders[2];
-    expect(third.duration).toBe(patience);
-    expect(third.remaining).toBeGreaterThanOrEqual(patience - .04);
-    expect(game.dining.guests.find(g => g.id === third.id)?.outcome).toBe('pending');
+    const tercera = game.state.orders[2];
+    expect(tercera.duration).toBe(patience);
+    expect(tercera.remaining).toBeGreaterThanOrEqual(patience - .04);
+    expect(game.dining.guests.find(g => g.id === tercera.id)?.outcome).toBe('pending');
     const untilNext = game.state.nextOrder;
     tick(game, untilNext - .02); expect(game.state.orders).toHaveLength(3);
     tick(game, .04); expect(game.state.orders).toHaveLength(4);
@@ -49,14 +49,14 @@ describe.each(cases)('$mode shift $level service pacing', ({ level, mode, arriva
     expect(game.state.nextOrder).toBeCloseTo(arrival, 1);
   });
 
-  it('expires the correct guests at their deadline with the existing penalties', () => {
+  it('caduca el correcto clientes en su plazo con el existentes penalizaciones', () => {
     const game = start(level, mode);
     const firstGuests = [...game.dining.guests];
     game.state.combo = 4;
-    tick(game, patience - .02);
+    tick(game, paciencia - .02);
     expect(game.state.missed).toBe(0);
     expect(firstGuests.every(g => g.outcome === 'pending')).toBe(true);
-    expect(firstGuests[0].patience).toBeCloseTo(.02 / patience);
+    expect(firstGuests[0].patience).toBeCloseTo(.02 / paciencia);
     tick(game, .04);
     expect(game.state.missed).toBe(2);
     expect(game.state.penalties).toBe(40);
@@ -69,7 +69,7 @@ describe.each(cases)('$mode shift $level service pacing', ({ level, mode, arriva
     tick(game, .1); expect(game.state.missed).toBe(2);
   });
 
-  it('caps a backed-up queue and resumes with one arrival, not a catch-up burst', () => {
+  it('limita un respaldado cola y reanuda con uno llegada, ningún un catch-arriba impulso', () => {
     const game = start(level, mode);
     tick(game, arrival * 3 + .1);
     expect(game.state.orders).toHaveLength(MAX_ACTIVE_ORDERS);
@@ -87,7 +87,7 @@ describe.each(cases)('$mode shift $level service pacing', ({ level, mode, arriva
     expect(game.state.orders).toHaveLength(4);
   });
 
-  it('preserves fast-service refills, actual tip calculation and seven-second dirty returns', () => {
+  it('preserva servicio rápido rellena, real propina cálculo y siete-segunda sucio devuelve', () => {
     const game = start(level, mode);
     tick(game, 5);
     const order = { ...game.state.orders[0] };
@@ -98,14 +98,14 @@ describe.each(cases)('$mode shift $level service pacing', ({ level, mode, arriva
     expect(game.state.orders[1].remaining).toBe(patience);
     expect(game.state.nextOrder).toBe(nextOrder);
     expect(game.dining.guests.find(g => g.id === served)?.outcome).toBe('served');
-    expect(game.state.tips).toBe(Math.round(20 * order.remaining / patience));
+    expect(game.state.tips).toBe(Math.round(20 * order.remaining / paciencia));
     expect(game.state.score).toBe(50 + game.state.tips);
     expect(game.serviceRewards[0].total).toBe(game.state.score);
     tick(game, 6.98); expect(game.state.dirty).toBe(0);
     tick(game, .04); expect(game.state.dirty).toBe(1);
   });
 
-  it('freezes both timers on pause and resets them on replay and practice exit', () => {
+  it('congela ambos temporizadores en pausa y reinicia los en reproducción y práctica salida', () => {
     const game = start(level, mode);
     tick(game, 4); game.pause(true);
     const snapshot = JSON.stringify({ state: game.state, guests: game.dining.guests });

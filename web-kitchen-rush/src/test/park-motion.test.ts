@@ -3,15 +3,15 @@ import { PARK, PARK_BENCHES, neighborhoodBounds, sampleParkVisitor, type ParkPos
 import { cityLoop } from '@/management/city-motion';
 const pose = (): ParkPose => ({ x: 0, z: 0, yaw: 0, seated: 0, walking: 0, stage: 'waiting' });
 
-describe('pocket park choreography', () => {
-  it('starts with one resting visitor and one waiting visitor', () => {
+describe('pequeño parque coreografíun', () => {
+  it('empieza con uno descansando visitante y uno espera visitante', () => {
     expect(sampleParkVisitor(0, 0, true, pose()).stage).toBe('resting');
     expect(sampleParkVisitor(1, 0, true, pose()).stage).toBe('waiting');
   });
-  it('never seats anyone on a bench that has not loaded', () => {
+  it('nunca plazas alguien en un banco que tiene ningún cargado', () => {
     for (const id of [0, 1]) expect(sampleParkVisitor(id, 30, false, pose())).toMatchObject({ stage: 'waiting', seated: 0 });
   });
-  it('gives each visitor a separate bench and walking lane throughout the cycle', () => {
+  it('da cada visitante un separado banco y caminar carril durante todo el ciclo', () => {
     for (let time = 0; time <= PARK.cycle * 2; time += .13) {
       const a = sampleParkVisitor(0, time, true, pose()), b = sampleParkVisitor(1, time, true, pose());
       expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(2);
@@ -23,7 +23,7 @@ describe('pocket park choreography', () => {
       });
     }
   });
-  it('blends position, yaw and sitting across every phase and the loop seam', () => {
+  it('mezcla posición, guiñada y sentado entre cada fase y el bucle costura', () => {
     for (const id of [0, 1]) for (let time = 0; time < PARK.cycle; time += .01) {
       const a = sampleParkVisitor(id, time, true, pose()), b = sampleParkVisitor(id, time + .001, true, pose());
       expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(.002);
@@ -38,7 +38,7 @@ describe('pocket park choreography', () => {
     expect(PARK.x + PARK.width / 2).toBeLessThan(bounds.right);
     expect(PARK.z + PARK.depth / 2).toBeLessThan(bounds.front);
   });
-  it('samples deterministically without allocating or modifying another visitor', () => {
+  it('muestras de forma determinista sin asignando o modificando otro visitante', () => {
     const out = pose(), other = sampleParkVisitor(1, 6, true, pose()), saved = { ...other };
     expect(sampleParkVisitor(0, 15, true, out)).toBe(out);
     expect(other).toEqual(saved);

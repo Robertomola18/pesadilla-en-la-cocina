@@ -12,7 +12,7 @@ function setup(coop = true) {
   return { game, input, step };
 }
 
-test('E/K hop independently once per key press, not on key repeat or held Work', () => {
+test('E/K salto por separado una vez por tecla pulsar, ningún en tecla repetir o sostenido Trabajar', () => {
   const { game, input, step } = setup();
   try {
     key('keydown', 'KeyE'); step(); expect(game.chefHops.has(0)).toBe(true); expect(game.chefHops.has(1)).toBe(false);
@@ -25,7 +25,7 @@ test('E/K hop independently once per key press, not on key repeat or held Work',
   } finally { input.dispose(); }
 });
 
-test('Escape pauses a hop; disabled input and blur leave no queued bounce', () => {
+test('escape pausa un salto; desactivado entrada y difuminado irse ningún en cola rebote', () => {
   const { game, input, step } = setup();
   try {
     key('keydown', 'KeyE'); step(); for (let i = 0; i < 5; i++) step();
@@ -39,7 +39,7 @@ test('Escape pauses a hop; disabled input and blur leave no queued bounce', () =
   } finally { input.dispose(); }
 });
 
-test('touch pick is consumed once and never moves the inactive solo chef', () => {
+test('táctil coger es consumido una vez y nunca mueve el inactivo individual cocinero', () => {
   const { game, input, step } = setup(false);
   try {
     input.touch.pick = true; step(); expect(input.touch.pick).toBe(false);

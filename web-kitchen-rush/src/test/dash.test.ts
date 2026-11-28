@@ -17,8 +17,8 @@ function advance(seconds: number, inputs: PlayerInput[] = [], step = .02): void 
   for (let elapsed = 0; elapsed < seconds - 1e-9; elapsed += step) game.update(Math.min(step, seconds - elapsed), inputs);
 }
 
-describe('chef dash', () => {
-  it('bursts from rest in the facing direction, keeps carried food, then stops', () => {
+describe('cocinero arrancada', () => {
+  it('impulsos desde resto en el orientación dirección, mantiene llevado comida, luego detiene', () => {
     const chef = game.state.chefs[0];
     const sound = vi.fn(); game.onSound = sound;
     chef.held = { kind: 'plate', parts: ['bun:raw'] };
@@ -46,7 +46,7 @@ describe('chef dash', () => {
     expect(chef.dash).toBe(0);
   });
 
-  it('locks the burst heading even if movement is released or reversed', () => {
+  it('bloquea el impulso rumbo incluso si movimiento es liberado o invertido', () => {
     const chef = game.state.chefs[0]; const start = chef.x;
     game.update(.02, [{ ...idle, x: 1, dash: true }]);
     advance(DASH_DURATION_SECONDS - .02, [{ ...idle, x: -1 }]);
@@ -55,7 +55,7 @@ describe('chef dash', () => {
     expect(chef.x - start).toBeCloseTo(CHEF_DASH_SPEED * DASH_DURATION_SECONDS - CHEF_WALK_SPEED * .02);
   });
 
-  it('normalizes diagonals and uses camera-relative direction', () => {
+  it('normaliza diagonales y usa relativo un la cámara dirección', () => {
     game.state.stations = [];
     const chef = game.state.chefs[0]; chef.x = 0; chef.z = 0;
     game.update(.02, [{ ...idle, x: 1, y: 1, dash: true }], { rx: 0, rz: 1, fx: 1, fz: 0 });
@@ -64,7 +64,7 @@ describe('chef dash', () => {
     expect(Math.hypot(chef.x, chef.z)).toBeCloseTo(CHEF_DASH_SPEED * DASH_DURATION_SECONDS);
   });
 
-  it('rejects presses while recharging and becomes ready at exactly three seconds', () => {
+  it('rechaza pulsa mientras recargando y se convierte listo en exactamente tres segundos', () => {
     const sound = vi.fn(); game.onSound = sound;
     game.update(.02, [{ ...idle, dash: true }]);
     advance(.98);
@@ -78,7 +78,7 @@ describe('chef dash', () => {
     expect(sound).toHaveBeenCalledTimes(2);
   });
 
-  it('supports simultaneous dashes and independent co-op recharge', () => {
+  it('admite simultáneo arrancadas y independiente cooperativo recharge', () => {
     game.select(0, 'coop'); game.start(true);
     game.update(.02, [{ ...idle, dash: true }, { ...idle, dash: true }]);
     expect(game.state.chefs.every(chef => chef.dash > 0)).toBe(true);
@@ -91,7 +91,7 @@ describe('chef dash', () => {
     expect(game.state.chefs[1].cooldown).toBeCloseTo(2.98);
   });
 
-  it('freezes an active burst and its recharge during pause, then resets on restart', () => {
+  it('congela un activo impulso y su recharge durante pausa, luego reinicia en reinicio', () => {
     game.update(.02, [{ ...idle, dash: true }]);
     game.pause(true);
     const before = { ...game.state.chefs[0] };
@@ -103,7 +103,7 @@ describe('chef dash', () => {
     expect(game.state.chefs.every(chef => chef.cooldown === 0 && chef.dash === 0)).toBe(true);
   });
 
-  it('does not activate the inactive solo chef or run outside gameplay', () => {
+  it('hace ningún activar el inactivo individual cocinero o correr fuera jugabilidad', () => {
     game.update(.02, [idle, { ...idle, dash: true }]);
     expect(game.state.chefs[1].cooldown).toBe(0);
     for (const phase of ['menu', 'briefing', 'results'] as const) {

@@ -40,7 +40,7 @@ it.each<Item | null>([null, { kind: 'plate', parts: [] }, { kind: 'plate', parts
   expect(game.serviceRewards).toHaveLength(0); expect(game.state.score).toBe(0);
 });
 
-it('does not reward a wrong order, a burning hatch, a timeout or ordinary food placement', () => {
+it('hace ningún recompensa un incorrecto pedido, un arder ventanilla, un tiempo de espera o normal comida colocación', () => {
   game.state.orders = game.state.orders.filter(o => o.recipe === 'burger'); deliver();
   hatch().fire = 1; deliver('burger'); hatch().fire = 0;
   game.interact(game.state.chefs[0], game.state.stations.find(st => st.kind === 'counter')!);
@@ -48,7 +48,7 @@ it('does not reward a wrong order, a burning hatch, a timeout or ordinary food p
   expect(game.serviceRewards).toHaveLength(0); expect(game.state.score).toBe(-20);
 });
 
-it('keeps both chefs and exact order IDs separate on same-frame matching deliveries', () => {
+it('mantiene ambos cocineros y exacto pedido identificadores separado en en el mismo fotograma coincidente entregas', () => {
   game.select(0, 'coop'); game.start();
   game.state.orders[1].recipe = 'salad';
   const st = hatch();
@@ -62,7 +62,7 @@ it('keeps both chefs and exact order IDs separate on same-frame matching deliver
   expect(game.serviceRewards[0]).toEqual(captured);
 });
 
-it('only active player input emits rewards and practice works across all three shifts', () => {
+it('individual activo jugador entrada emite recompensas y práctica funciona entre todo tres turnos', () => {
   for (const level of [0, 1, 2]) {
     game.state.level = level; game.start(true);
     const st = hatch(); Object.assign(game.state.chefs[1], { x: st.x - 1.3, z: st.z, held: { kind: 'plate', parts: [...RECIPES.salad.parts] } });
@@ -74,7 +74,7 @@ it('only active player input emits rewards and practice works across all three s
   }
 });
 
-it('freezes, resumes, expires and preserves the seven-second dirty return', () => {
+it('congela, reanuda, caduca y preserva el siete-segunda sucio devolución', () => {
   deliver(); tick(.25); const reward = game.serviceRewards[0];
   const pose = sampleServiceReward(reward, game.state.elapsed, false);
   game.pause(true); tick(5);
@@ -84,7 +84,7 @@ it('freezes, resumes, expires and preserves the seven-second dirty return', () =
   tick(5); expect(game.state.dirty).toBe(1);
 });
 
-it('clears cues on restart, navigation, layout selection and results without reusing IDs', () => {
+it('limpia señales en reinicio, navegación, distribución selección y resultados sin reutilizando identificadores', () => {
   deliver(); const id = game.serviceRewards[0].id;
   game.start(); expect(game.serviceRewards).toHaveLength(0); deliver(); expect(game.serviceRewards[0].id).toBeGreaterThan(id);
   game.setPhase('menu'); expect(game.serviceRewards).toHaveLength(0);
@@ -92,7 +92,7 @@ it('clears cues on restart, navigation, layout selection and results without reu
   game.start(); deliver(); game.finish(); expect(game.serviceRewards).toHaveLength(0);
 });
 
-it('caps rapid deliveries without dropping scores or overlapping slots', () => {
+it('limita rápido entregas sin caer puntuaciones o superpuesto espacios', () => {
   game.start(true); deliver();
   for (let i = 0; i < 30; i++) deliver('burger');
   expect(game.serviceRewards).toHaveLength(MAX_SERVICE_REWARDS);
@@ -102,7 +102,7 @@ it('caps rapid deliveries without dropping scores or overlapping slots', () => {
   expect(game.state.score).toBe(game.state.orderPoints + game.state.tips);
 });
 
-it('pops, rises and fades deterministically, with a stationary reduced-motion alternative', () => {
+it('aparece, sube y se desvanece de forma determinista, con un estacionario movimiento reducido alternativa', () => {
   deliver(); const reward = game.serviceRewards[0];
   expect(sampleServiceReward(reward, .16, false).scale).toBeGreaterThan(1);
   expect(sampleServiceReward(reward, .32, false).scale).toBe(1);

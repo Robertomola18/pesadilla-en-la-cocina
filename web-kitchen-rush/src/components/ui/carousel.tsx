@@ -194,7 +194,7 @@ const CarouselPrevious = ({
       {...props}
     >
       <ArrowLeft className="h-4 w-4" />
-      <span className="sr-only">Previous slide</span>
+      <span className="sr-only">Diapositiva anterior</span>
     </Button>
   );
 };
@@ -226,7 +226,7 @@ const CarouselNext = ({
       {...props}
     >
       <ArrowRight className="h-4 w-4" />
-      <span className="sr-only">Next slide</span>
+      <span className="sr-only">Diapositiva siguiente</span>
     </Button>
   );
 };

@@ -6,14 +6,14 @@ import { RestaurantLabels } from '@/management/RestaurantLabels';
 import { RestaurantEngine } from '@/management/engine';
 import '@/index.css';
 
-it('shows an accessible current-value meter and changes face, color and fill together', async () => {
+it('muestra un accesible valor real medidor y cambios cara, color y rellenar juntos', async () => {
   const screen = await render(<GuestSatisfactionBar id={21} value={80} mood="content" stage="waiting" />);
   const meter = screen.getByRole('meter', { name: 'Guest 21 satisfaction' });
   await expect.element(meter).toHaveAttribute('aria-valuenow', '80');
   await expect.element(screen.getByTestId('satisfaction-fill')).toHaveAttribute('width', '80');
   await screen.rerender(<GuestSatisfactionBar id={21} value={45} mood="uneasy" stage="cooking" />);
   await expect.element(meter).toHaveAttribute('data-mood', 'uneasy');
-  await expect.element(meter).toHaveAttribute('aria-valuetext', '45% — Getting impatient. Meal being prepared.');
+  await expect.element(meter).toHaveAttribute('aria-valuetext', '45% — Impacientándose. Preparando la comida.');
   expect(meter.element().querySelector('.lucide-meh')).not.toBeNull();
   await screen.rerender(<GuestSatisfactionBar id={21} value={10} mood="unhappy" stage="ready" />);
   await expect.element(screen.getByTestId('satisfaction-fill')).toHaveClass('fill-tomato');
@@ -24,7 +24,7 @@ it('shows an accessible current-value meter and changes face, color and fill tog
   expect(meter.element().querySelector('.lucide-smile')).not.toBeNull();
 });
 
-it('keeps independent guests and an empty unhappy departure without live announcements', async () => {
+it('mantiene independiente clientes y un vacío descontento salida sin en vivo anuncios', async () => {
   const screen = await render(<><GuestSatisfactionBar id={20} value={0} mood="unhappy" stage="leaving" /><GuestSatisfactionBar id={21} value={100} mood="served" stage="leaving" /></>);
   await expect.element(screen.getByRole('meter', { name: 'Guest 20 satisfaction' })).toHaveAttribute('aria-valuenow', '0');
   await expect.element(screen.getByRole('meter', { name: 'Guest 21 satisfaction' })).toHaveAttribute('aria-valuenow', '100');
@@ -36,7 +36,7 @@ it('keeps independent guests and an empty unhappy departure without live announc
   }
 });
 
-it('registers every real guest, updates mutable simulation data, and cleans up on reset', async () => {
+it('registra cada real cliente, actualiza mutable simulación datos, y limpia arriba en reinicio', async () => {
   const engine = new RestaurantEngine(); engine.open();
   for (let i = 0; i < 430; i++) engine.update(.1);
   const labels = { current: new Map<string, HTMLDivElement>() };

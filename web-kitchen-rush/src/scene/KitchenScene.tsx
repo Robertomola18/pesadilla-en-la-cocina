@@ -19,7 +19,7 @@ Object.values(MODELS).forEach(asset=>useGLTF.preload(asset.url));
 class GraphicsBoundary extends Component<{children:ReactNode},{failed:boolean}> {
  state={failed:false};
  static getDerivedStateFromError(){return {failed:true};}
- render(){return this.state.failed?createDOMPortal(<div className="fixed inset-0 z-50 flex items-center justify-center bg-teal p-6"><div className="paper max-w-sm p-6 text-center"><h2 className="text-2xl">The kitchen couldn’t load</h2><p className="my-4">Check your connection and enable hardware acceleration, or try a browser with WebGL 2 support.</p><button className="game-button mx-auto" onClick={()=>window.location.reload()}>Try again</button></div></div>,document.body):this.props.children;}
+ render(){return this.state.failed?createDOMPortal(<div className="fixed inset-0 z-50 flex items-center justify-center bg-teal p-6"><div className="paper max-w-sm p-6 text-center"><h2 className="text-2xl">No se ha podido cargar la cocina</h2><p className="my-4">Comprueba tu conexión y activa la aceleración por hardware, o prueba un navegador compatible con WebGL 2.</p><button className="game-button mx-auto" onClick={()=>window.location.reload()}>Reintentar</button></div></div>,document.body):this.props.children;}
 }
 function Sky(){
  const texture=useMemo(()=>{const c=document.createElement('canvas');c.width=32;c.height=512;const ctx=c.getContext('2d')!;const g=ctx.createLinearGradient(0,0,0,512);g.addColorStop(0,'#866780');g.addColorStop(.4,'#d38984');g.addColorStop(.75,'#f6b581');g.addColorStop(1,'#f3c17e');ctx.fillStyle=g;ctx.fillRect(0,0,32,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;},[]);
@@ -35,7 +35,7 @@ function CameraAndSimulation({phase}:{phase:GameState['phase']}) {
 function LoadingModels(){
  const [loading,setLoading]=useState<{active:boolean;progress:number}>({active:true,progress:0});
  useEffect(()=>{const timer=window.setInterval(()=>{const {active,progress}=useProgress.getState();setLoading({active,progress});},300);return()=>window.clearInterval(timer);},[]);
- return loading.active?<div role="status" className="pointer-events-none fixed bottom-[24%] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-xl bg-ink/90 px-5 py-3 text-sm font-bold text-paper shadow-xl">Setting the tables… {Math.round(loading.progress)}%</div>:null;
+ return loading.active?<div role="status" className="pointer-events-none fixed bottom-[24%] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-xl bg-ink/90 px-5 py-3 text-sm font-bold text-paper shadow-xl">Poniendo las mesas… {Math.round(loading.progress)}%</div>:null;
 }
 function Confetti({active}:{active:boolean}) {
  const ref=useRef<THREE.InstancedMesh>(null);const dummy=useMemo(()=>new THREE.Object3D(),[]);const colors=useMemo(()=>['#ed7753','#ffc351','#5aac98','#fff2d7'],[]);
@@ -50,5 +50,5 @@ export default function KitchenScene({state}:{state:GameState}) {
  <CameraAndSimulation phase={state.phase}/><Rooftop/>{state.stations.map(st=><StationView key={`${state.level}-${st.id}`} station={st} playing={playing}/>)}<ChefView id={0} playing={playing}/>{(!playing||state.mode==='coop')&&<ChefView id={1} playing={playing}/>}
  <ActionEffects/><ServiceRewards/><Diners phase={state.phase}/>
  <Confetti active={state.phase==='results'&&(state.results?.stars??0)>0}/>
- </Canvas><LoadingModels/>{lost&&<div className="absolute inset-0 z-40 flex items-center justify-center bg-ink/80"><div className="paper max-w-sm p-6 text-center"><h2 className="text-2xl">Graphics paused</h2><p className="my-4">The browser reset its graphics connection. Reload to reopen the rooftop.</p><button className="game-button mx-auto" onClick={()=>window.location.reload()}>Reload kitchen</button></div></div>}</GraphicsBoundary>;
+ </Canvas><LoadingModels/>{lost&&<div className="absolute inset-0 z-40 flex items-center justify-center bg-ink/80"><div className="paper max-w-sm p-6 text-center"><h2 className="text-2xl">Gráficos en pausa</h2><p className="my-4">El navegador ha reiniciado la conexión gráfica. Recarga para volver a abrir la azotea.</p><button className="game-button mx-auto" onClick={()=>window.location.reload()}>Recargar cocina</button></div></div>}</GraphicsBoundary>;
 }

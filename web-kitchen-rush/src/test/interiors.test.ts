@@ -9,12 +9,12 @@ function memoryStorage() {
   return { getItem: () => value, setItem: (_key: string, next: string) => { value = next; } };
 }
 
-describe('interior investments', () => {
+describe('interior inversiones', () => {
   it.each(['table', 'plant', 'lamp', 'divider', 'prep', 'grill'] as FurnitureKind[])('buys, restores, moves and sells %s using the real register', kind => {
-    const storage = memoryStorage(), e = new RestaurantEngine(storage), before = e.state.cash, seats = capacity(e.state), cozy = comfort(e.state);
+    const storage = memoryStorage(), e = new RestaurantEngine(storage), before = e.state.cash, plazas = capacity(e.state), cozy = comfort(e.state);
     expect(e.place({ id: -1, kind, x: 0, z: 7, rotation: 0 })).toBeNull();
     expect(e.state.cash).toBe(before - CATALOG[kind].price);
-    expect(capacity(e.state)).toBe(seats + (kind === 'table' ? 2 : 0));
+    expect(capacity(e.state)).toBe(plazas + (kind === 'table' ? 2 : 0));
     expect(comfort(e.state)).toBe(cozy + CATALOG[kind].comfort);
     const restored = new RestaurantEngine(storage), item = restored.state.furniture[restored.state.furniture.length - 1];
     expect(restored.state).toEqual(e.state); expect(restored.loadWarning).toBe('');
@@ -27,7 +27,7 @@ describe('interior investments', () => {
     expect(restaurantSchema.safeParse(restored.state).success).toBe(true);
   });
 
-  it('spends real service earnings and bonus without changing the archived daily result', () => {
+  it('gasta real servicio ingresos y bonificación sin cambiar el archivado diario resultado', () => {
     const e = new RestaurantEngine(memoryStorage()); e.open();
     for (let i = 0; i < 1500; i++) e.update(.1);
     e.closeEarly(); for (let i = 0; i < 2000 && e.state.phase === 'service'; i++) e.update(.1);
@@ -43,7 +43,7 @@ describe('interior investments', () => {
     expect(e.state.totals.served).toBeGreaterThan(0);
   });
 
-  it('keeps failed or mid-service purchases atomic and preserves the saved balance', () => {
+  it('mantiene fallido o durante el servicio compras enómico y preserva el guardado saldo', () => {
     const storage = memoryStorage(), e = new RestaurantEngine(storage); e.welcome();
     const saved = storage.getItem(), before = JSON.stringify(e.state);
     const invalid = { id: -1, kind: 'table' as const, x: 9, z: 9, rotation: 0 };

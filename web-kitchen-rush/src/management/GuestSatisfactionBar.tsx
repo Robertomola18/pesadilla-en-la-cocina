@@ -5,10 +5,10 @@ import type { GuestMood } from './satisfaction';
 import type { Guest } from './types';
 
 const stages: Record<Guest['stage'], string> = {
-  arriving: 'Arriving', waiting: 'Waiting to order', cooking: 'Meal being prepared',
-  ready: 'Waiting for delivery', delivering: 'Meal on the way', eating: 'Enjoying their meal', leaving: 'Leaving',
+  arriving: 'Llegando', waiting: 'Esperando para pedir', cooking: 'Preparando la comida',
+  ready: 'Esperando la entrega', delivering: 'Comida en camino', eating: 'Disfrutando de la comida', leaving: 'Marchándose',
 };
-const moods: Record<GuestMood, string> = { content: 'Comfortable', uneasy: 'Getting impatient', unhappy: 'Unhappy', served: 'Happily served' };
+const moods: Record<GuestMood, string> = { content: 'Cómodo', uneasy: 'Impacientándose', unhappy: 'Descontento', served: 'Servido contento' };
 
 /** Compact, non-interactive meter; only simulation updates change its fill. */
 export const GuestSatisfactionBar = memo(function GuestSatisfactionBar({ id, value, mood, stage, special = false }: {

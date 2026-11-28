@@ -15,8 +15,8 @@ const noRaycast = (): void => {};
 export const CityPark = memo(function CityPark() {
   const root = useRef<THREE.Group>(null), clock = useRef<number>(0), identity = useRef(restaurant.state);
   const reduced = useReducedMotionQuery(), poseArm = useMemo(createChefArmPoser, []);
-  const seats = useRef<(number | null)[]>([null, null]);
-  const seatCallbacks = useMemo(() => PARK_BENCHES.map((_, id) => (height: number | null) => { seats.current[id] = height; }), []);
+  const plazas = useRef<(number | null)[]>([null, null]);
+  const seatCallbacks = useMemo(() => PARK_BENCHES.map((_, id) => (height: number | null) => { plazas.current[id] = height; }), []);
   const visitors = useMemo(() => (['rabbit', 'bear'] as const).map((species, id) => {
     const rig = createDinerRig(species, 40 + id), group = new THREE.Group();
     group.name = `park-visitor-${id}`; group.scale.setScalar(PARK.visitorScale); group.add(rig.root); rig.bite.visible = false;
@@ -58,13 +58,13 @@ export const CityPark = memo(function CityPark() {
   }, [visitors]);
   useFrame((_, dt) => {
     if (identity.current !== restaurant.state) { identity.current = restaurant.state; clock.current = 0; }
-    const ready = seats.current.every(height => height !== null);
+    const ready = plazas.current.every(height => height !== null);
     if (ready) clock.current += cityDelta(dt, restaurant.state.phase, restaurant.paused, restaurant.speed, document.hidden, reduced.matches);
     const time = clock.current;
     if (root.current) { root.current.userData.time = time; root.current.userData.ready = ready; }
     for (const [id, visitor] of visitors.entries()) {
       const p = sampleParkVisitor(id, time, ready, visitor.pose), rig = visitor.rig;
-      const seatHeight = seats.current[id] ?? .46;
+      const seatHeight = plazas.current[id] ?? .46;
       // Bottom of the rig's trousers rests on the actual generated seat surface.
       visitor.group.position.set(p.x, PARK.ground + p.seated * (seatHeight - .49 * PARK.visitorScale), p.z);
       visitor.group.rotation.y = p.yaw;

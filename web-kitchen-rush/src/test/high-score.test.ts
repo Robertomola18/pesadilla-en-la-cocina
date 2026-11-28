@@ -18,23 +18,23 @@ afterEach(() => vi.unstubAllGlobals());
 
 function finish(score: number): void { game.start(); game.state.score = score; game.state.orderPoints = score; game.finish(); }
 
-describe('mode high scores', () => {
-  it('has an honest empty state for a new player', () => {
+describe('modo alto puntuaciones', () => {
+  it('tiene un honesto vacío estado para un nuevo jugador', () => {
     expect(highScoreFor(game.state.progress, 'solo')).toBeNull();
     expect(highScoreFor(game.state.progress, 'coop')).toBeNull();
     expect(write).not.toHaveBeenCalled();
   });
-  it('reads existing saves and selects the best shift independently per mode', () => {
+  it('lee existentes guarda y selecciona el mejor turno por separado por modo', () => {
     store.set(key, JSON.stringify({ solo: [450, 1250, 800], coop: [1800, 900, 2100] }));
     const restored = new KitchenEngine();
     expect(highScoreFor(restored.state.progress, 'solo')).toEqual({ score: 1250, level: 1 });
     expect(highScoreFor(restored.state.progress, 'coop')).toEqual({ score: 2100, level: 2 });
     expect(write).not.toHaveBeenCalled();
   });
-  it('resolves tied shift bests consistently without adding their scores', () => {
+  it('resuelve vinculado turno récords de forma coherente sin unñadir su puntuaciones', () => {
     expect(highScoreFor({ solo: [800, 800, 700], coop: [] }, 'solo')).toEqual({ score: 800, level: 0 });
   });
-  it('saves the exact completed total including tips and penalties, then restores it', () => {
+  it('guarda el exacto completado total incluido propinas y penalizaciones, luego restaura ello', () => {
     game.start();
     const chef = game.state.chefs[0];
     chef.held = { kind: 'plate', parts: [...RECIPES.salad.parts] };
@@ -55,14 +55,14 @@ describe('mode high scores', () => {
     expect(game.state.results?.newBest).toBe(false);
     expect(write).not.toHaveBeenCalled();
   });
-  it('replaces a record only on improvement and preserves other modes and shifts', () => {
+  it('reemplaza un récord individual en mejora y preserva otro modos y turnos', () => {
     finish(500); game.select(1, 'solo'); finish(800);
     game.select(0, 'coop'); finish(950);
     game.select(0, 'solo'); finish(650);
     expect(new KitchenEngine().state.progress).toEqual({ solo: [650, 800, 0], coop: [950, 0, 0] });
     expect(highScoreFor(game.state.progress, 'solo')).toEqual({ score: 800, level: 1 });
   });
-  it('does not let practice, leaving or restarting a shift overwrite records', () => {
+  it('hace ningún dejar práctica, salir o reiniciando un turno sobrescribir récords', () => {
     finish(500); write.mockClear();
     game.start(true); game.state.score = 9999; game.finish();
     game.setPhase('menu'); game.start(); game.state.score = 9000; game.setPhase('menu');
@@ -75,7 +75,7 @@ describe('mode high scores', () => {
     store.set(key, data);
     expect(loadProgress()).toEqual({ solo: [0, 0, 0], coop: [0, 0, 0] });
   });
-  it('retains a new record in memory if storage is blocked and can retry saving', () => {
+  it('conserva un nuevo récord en memoria si almacenamiento es bloqueado y puede reintento guardando', () => {
     write.mockImplementation(() => { throw new Error('blocked'); });
     finish(600);
     expect(game.state.progressSaveFailed).toBe(true);
@@ -87,14 +87,14 @@ describe('mode high scores', () => {
     expect(game.state.progressSaveFailed).toBe(false);
     expect(new KitchenEngine().state.progress.solo[0]).toBe(600);
   });
-  it('automatically retries an unsaved best after a lower completed score', () => {
+  it('automáticamente reintentos un sin guardar mejor tras un más bajo completado puntuación', () => {
     write.mockImplementationOnce(() => { throw new Error('quota'); });
     finish(650); finish(200);
     expect(game.state.progressSaveFailed).toBe(false);
     expect(loadProgress().solo[0]).toBe(650);
     expect(game.state.results?.newBest).toBe(false);
   });
-  it('remains playable when reading storage is unavailable', () => {
+  it('permanece jugable cuando leyendo almacenamiento es ningún disponible', () => {
     vi.stubGlobal('localStorage', { getItem: () => { throw new Error('denied'); }, setItem: write });
     const restored = new KitchenEngine(); restored.start();
     expect(highScoreFor(restored.state.progress, 'solo')).toBeNull();

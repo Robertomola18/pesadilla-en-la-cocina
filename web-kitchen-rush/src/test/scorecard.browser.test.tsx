@@ -8,7 +8,7 @@ import { canShareScorecard, createScorecard, scorecardDetails, SCORECARD_SIZE } 
 import type { Results } from '@/game/types';
 import '@/index.css';
 
-const result: Results = { score: 620, orderPoints: 500, tips: 140, penalties: 20, served: 10, missed: 1, stars: 2, level: 0, mode: 'coop', newBest: true, unlocked: true };
+const result: Results = { score: 620, orderPoints: 500, tips: 140, penalties: 20, served: 10, missed: 1, stars: 2, level: 0, mode: 'coop', newBest: true, desbloqueado: true };
 const initialShare = Object.getOwnPropertyDescriptor(navigator, 'share');
 const initialCanShare = Object.getOwnPropertyDescriptor(navigator, 'canShare');
 function shareSupport(share: Navigator['share'] | undefined, canShare: Navigator['canShare'] | undefined): void {
@@ -26,12 +26,12 @@ afterEach(() => {
 
 async function openCard(value: Results = result) {
   const screen = await render(<ShareScore result={value} />);
-  await screen.getByRole('button', { name: 'Share Score', exact: true }).click();
-  await expect.element(page.getByRole('link', { name: 'Save PNG' })).toBeVisible();
+  await screen.getByRole('button', { name: 'Compartir puntuación', exact: true }).click();
+  await expect.element(page.getByRole('link', { name: 'Guardar PNG' })).toBeVisible();
   return screen;
 }
 
-test('exports a real high-resolution PNG with accurate result text and earned stars', async () => {
+test('exporta un real alta resolución png con exacto resultado texto y obtenido estrellas', async () => {
   const drawn = vi.spyOn(CanvasRenderingContext2D.prototype, 'fillText');
   const file = await createScorecard(result);
   expect(file.type).toBe('image/png');
@@ -42,7 +42,7 @@ test('exports a real high-resolution PNG with accurate result text and earned st
   expect(header.getUint32(16)).toBe(SCORECARD_SIZE.width);
   expect(header.getUint32(20)).toBe(SCORECARD_SIZE.height);
   const copy = drawn.mock.calls.map(call => call[0]);
-  expect(copy).toEqual(expect.arrayContaining(['Golden Hour', 'SHIFT 01  /  COUCH CO-OP', '620', '500', '+140', '−20', '10 SERVED', '1 MISSED', 'NEW PERSONAL BEST', 'CAN YOU BEAT OUR SCORE?']));
+  expect(copy).toEqual(expect.arrayContaining(['Hora dorada', 'TURNO 01  /  COOPERATIVO LOCAL', '620', '500', '+140', '−20', '10 SERVIDOS', '1 FALLIDOS', 'NUEVO RÉCORD PERSONAL', '¿PUEDES SUPERAR OUR PUNTUACIÓN?']));
   const bitmap = await createImageBitmap(file);
   const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
   const ctx = canvas.getContext('2d')!; ctx.drawImage(bitmap, 0, 0); bitmap.close();
@@ -50,7 +50,7 @@ test('exports a real high-resolution PNG with accurate result text and earned st
   expect(Array.from(ctx.getImageData(642, 464, 1, 1).data)).toEqual([246, 231, 202, 255]);
 });
 
-test('keeps zero and negative scores truthful and does not invent personal bests', async () => {
+test('mantiene cero y negativo puntuaciones veraz y hace ningún inventar personal récords', async () => {
   const drawn = vi.spyOn(CanvasRenderingContext2D.prototype, 'fillText');
   for (const score of [0, -40]) {
     drawn.mockClear();
@@ -58,40 +58,40 @@ test('keeps zero and negative scores truthful and does not invent personal bests
     await createScorecard(solo);
     const copy = drawn.mock.calls.map(call => call[0]);
     expect(copy).toContain(String(score));
-    expect(copy).toContain('SHIFT 03  /  SOLO SERVICE');
-    expect(copy).not.toContain('NEW PERSONAL BEST');
-    expect(scorecardDetails(solo).text).toContain(`I scored ${score} points`);
+    expect(copy).toContain('TURNO 03  /  SERVICIO INDIVIDUAL');
+    expect(copy).not.toContain('NUEVO RÉCORD PERSONAL');
+    expect(scorecardDetails(solo).text).toContain(`He conseguido ${score} points`);
     expect(scorecardDetails(solo).filename).toBe(`kitchen-rush-last-call-solo-${score}.png`);
   }
 });
 
-test('font failure uses a local fallback instead of blocking image generation', async () => {
+test('fuente fallo usa un local alternativa en cambio de bloqueo imagen generación', async () => {
   vi.spyOn(document.fonts, 'load').mockRejectedValue(new Error('Offline font'));
   expect((await createScorecard({ ...result, score: 123456, stars: 3 })).size).toBeGreaterThan(1000);
 });
 
-test('unsupported or blocked file sharing falls back safely', async () => {
+test('ningún compatible o bloqueado archivo compartir recurre atrás de forma segura', async () => {
   const file = new File(['image'], 'score.png', { type: 'image/png' });
   expect(canShareScorecard(file)).toBe(false);
   shareSupport(vi.fn(), () => false); expect(canShareScorecard(file)).toBe(false);
-  shareSupport(vi.fn(), () => { throw new DOMException('Blocked', 'NotAllowedError'); });
+  shareSupport(vi.fn(), () => { throw new DOMException('Bloqueado', 'NotAllowedError'); });
   expect(canShareScorecard(file)).toBe(false);
   await openCard();
-  await expect.element(page.getByRole('button', { name: 'Share image' })).not.toBeInTheDocument();
-  const link = page.getByRole('link', { name: 'Save PNG' });
+  await expect.element(page.getByRole('button', { name: 'Compartir imagen' })).not.toBeInTheDocument();
+  const link = page.getByRole('link', { name: 'Guardar PNG' });
   await expect.element(link).toHaveAttribute('download', scorecardDetails(result).filename);
   const url = link.element().getAttribute('href')!;
   expect((await (await fetch(url)).blob()).type).toBe('image/png');
   await expect.element(page.getByRole('img')).toHaveAccessibleName(scorecardDetails(result).description);
 });
 
-test('shares the prepared PNG and co-op caption only after an explicit click', async () => {
+test('comparte el preparado png y cooperativo leyenda individual tras un explícito clic', async () => {
   let resolveShare: (() => void) | undefined;
   const nativeShare = vi.fn(() => new Promise<void>(resolve => { resolveShare = resolve; }));
   shareSupport(nativeShare, () => true);
   await openCard();
   expect(nativeShare).not.toHaveBeenCalled();
-  await page.getByRole('button', { name: 'Share image' }).click();
+  await page.getByRole('button', { name: 'Compartir imagen' }).click();
   expect(nativeShare).toHaveBeenCalledTimes(1);
   const payload = nativeShare.mock.calls[0] as unknown as [ShareData];
   expect(payload[0].files?.[0]).toBeInstanceOf(File);
@@ -102,61 +102,61 @@ test('shares the prepared PNG and co-op caption only after an explicit click', a
   await expect.element(page.getByRole('status')).toHaveTextContent('Scorecard shared. Nicely served!');
 });
 
-test('canceling native share preserves the preview and download', async () => {
+test('cancelando nativo comparte preserva el vista previa y descarga', async () => {
   shareSupport(vi.fn().mockRejectedValue(new DOMException('Canceled', 'AbortError')), () => true);
-  await openCard(); await page.getByRole('button', { name: 'Share image' }).click();
+  await openCard(); await page.getByRole('button', { name: 'Compartir imagen' }).click();
   await expect.element(page.getByRole('status')).toHaveTextContent('Sharing canceled. Your scorecard is still ready.');
-  await expect.element(page.getByRole('link', { name: 'Save PNG' })).toBeVisible();
-  await expect.element(page.getByRole('button', { name: 'Share image' })).toBeEnabled();
+  await expect.element(page.getByRole('link', { name: 'Guardar PNG' })).toBeVisible();
+  await expect.element(page.getByRole('button', { name: 'Compartir imagen' })).toBeEnabled();
 });
 
-test('native share failure offers the PNG instead of reporting false success', async () => {
+test('nativo comparte fallo ofrece el png en cambio de informar falso éxito', async () => {
   shareSupport(vi.fn().mockRejectedValue(new DOMException('Permission denied', 'NotAllowedError')), () => true);
-  await openCard(); await page.getByRole('button', { name: 'Share image' }).click();
-  await expect.element(page.getByRole('status')).toHaveTextContent('Save the PNG and attach it in your favorite app.');
-  await expect.element(page.getByRole('link', { name: 'Save PNG' })).toBeVisible();
+  await openCard(); await page.getByRole('button', { name: 'Compartir imagen' }).click();
+  await expect.element(page.getByRole('status')).toHaveTextContent('Guardar the PNG and attach it in your favorite app.');
+  await expect.element(page.getByRole('link', { name: 'Guardar PNG' })).toBeVisible();
 });
 
-test('export failure can be retried without losing the results', async () => {
+test('exportar fallo puede ser reintentado sin perder el resultados', async () => {
   const encode = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementationOnce(callback => callback(null));
   const screen = await render(<ShareScore result={result} />);
-  await screen.getByRole('button', { name: 'Share Score' }).click();
+  await screen.getByRole('button', { name: 'Compartir puntuación' }).click();
   await expect.element(page.getByRole('alert')).toHaveTextContent('Your score is safe');
-  await page.getByRole('button', { name: 'Try again' }).click();
-  await expect.element(page.getByRole('link', { name: 'Save PNG' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reintentar' }).click();
+  await expect.element(page.getByRole('link', { name: 'Guardar PNG' })).toBeVisible();
   expect(encode).toHaveBeenCalledTimes(2);
 });
 
-test('closing disposes the image, restores focus, and reopening reflects the latest result', async () => {
+test('cierre libera el imagen, restaura foco, y reabrir refleja el último resultado', async () => {
   const revoke = vi.spyOn(URL, 'revokeObjectURL');
   const screen = await openCard();
-  const oldURL = page.getByRole('link', { name: 'Save PNG' }).element().getAttribute('href');
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  const oldURL = page.getByRole('link', { name: 'Guardar PNG' }).element().getAttribute('href');
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await expect.poll(() => revoke.mock.calls.some(([url]) => url === oldURL)).toBe(true);
-  await expect.element(screen.getByRole('button', { name: 'Share Score' })).toHaveFocus();
+  await expect.element(screen.getByRole('button', { name: 'Compartir puntuación' })).toHaveFocus();
   await screen.rerender(<ShareScore result={{ ...result, score: 1100, level: 2 }} />);
-  await screen.getByRole('button', { name: 'Share Score' }).click();
-  await expect.element(page.getByRole('link', { name: 'Save PNG' })).toHaveAttribute('download', 'kitchen-rush-last-call-coop-1100.png');
+  await screen.getByRole('button', { name: 'Compartir puntuación' }).click();
+  await expect.element(page.getByRole('link', { name: 'Guardar PNG' })).toHaveAttribute('download', 'kitchen-rush-last-call-coop-1100.png');
 });
 
-test('closing while an image is encoding does not create a leaked preview URL', async () => {
+test('cierre mientras un imagen es codificación hace ningún crear un filtrado vista previa url', async () => {
   let finishEncoding: BlobCallback | undefined;
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(callback => { finishEncoding = callback; });
   const createURL = vi.spyOn(URL, 'createObjectURL');
   const screen = await render(<ShareScore result={result} />);
-  await screen.getByRole('button', { name: 'Share Score' }).click();
+  await screen.getByRole('button', { name: 'Compartir puntuación' }).click();
   await expect.poll(() => typeof finishEncoding).toBe('function');
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   finishEncoding?.(new Blob(['image'], { type: 'image/png' }));
   await new Promise(resolve => setTimeout(resolve, 20));
   expect(createURL).not.toHaveBeenCalled();
 });
 
-test('results expose Share Score without changing replay or rooftop navigation', async () => {
+test('resultados muestra Compartir puntuación sin cambiar reproducción o azotea navegación', async () => {
   const game = new KitchenEngine(); game.state.results = result;
   const start = vi.fn(); const go = vi.fn();
   const screen = await render(<ResultsScreen state={game.state} start={start} go={go} />);
-  await expect.element(screen.getByRole('button', { name: 'Share Score' })).toBeVisible();
-  await screen.getByRole('button', { name: 'Play again' }).click(); expect(start).toHaveBeenCalledWith(false);
-  await screen.getByRole('button', { name: 'Back to rooftop' }).click(); expect(go).toHaveBeenCalledWith('/');
+  await expect.element(screen.getByRole('button', { name: 'Compartir puntuación' })).toBeVisible();
+  await screen.getByRole('button', { name: 'Jugar de nuevo' }).click(); expect(start).toHaveBeenCalledWith(false);
+  await screen.getByRole('button', { name: 'Volver a la azotea' }).click(); expect(go).toHaveBeenCalledWith('/');
 });

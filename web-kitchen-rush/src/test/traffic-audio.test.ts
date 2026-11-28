@@ -24,9 +24,9 @@ beforeEach(() => {
   audio = new TrafficAudio({ engine: 'engine.mp3', horn: 'horn.mp3' }, () => allowed);
 });
 afterEach(() => { audio.dispose(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-describe('traffic audio lifecycle', () => {
-  it('loads only after a gesture, shares decoded buffers, and keeps exactly six engine sources', async () => {
-    frame(); expect(fetch).not.toHaveBeenCalled(); expect(audio.inspect().unlocked).toBe(false);
+describe('tráfico audio ciclo de vida', () => {
+  it('carga individual tras un gesto, comparte decodificado búferes, y mantiene exactamente seis motor fuentes', async () => {
+    frame(); expect(fetch).not.toHaveBeenCalled(); expect(audio.inspect().desbloqueado).toBe(false);
     await unlock(); expect(fetch).toHaveBeenCalledTimes(2); expect(context.sources).toHaveLength(6);
     for (let i = 0; i < 50; i++) frame();
     events.dispatchEvent(new Event('keydown')); expect(context.sources).toHaveLength(6); expect(fetch).toHaveBeenCalledTimes(2);
@@ -38,12 +38,12 @@ describe('traffic audio lifecycle', () => {
     frame(); expect(context.sources).toHaveLength(6);
     allowed = true; audio.sync(); frame(); expect(audio.inspect().engines).toBe(6); expect(audio.inspect().horns).toBe(0);
   });
-  it('stops on hidden tab and page exit without waiting for a render frame', async () => {
+  it('detiene en oculto pestañun y página salida sin espera para un renderizar fotograma', async () => {
     await unlock(); doc.hidden = true; doc.dispatchEvent(new Event('visibilitychange')); expect(audio.inspect().active).toBe(false);
     doc.hidden = false; frame(); expect(audio.inspect().active).toBe(true);
     events.dispatchEvent(new Event('pagehide')); expect(audio.inspect().engines).toBe(0);
   });
-  it('plays a single bounded horn on a new nearby pass and cleans its nodes', async () => {
+  it('reproduce un único limitado claxon en un nuevo cercano paso y limpia su nodos', async () => {
     await unlock(); actors.forEach(actor => { actor.pose.z = 30; });
     for (let i = 0; i < 40; i++) frame();
     actors.forEach(actor => { actor.pose.z = 19; }); frame();
@@ -51,19 +51,19 @@ describe('traffic audio lifecycle', () => {
     const horn = context.sources[6]; expect(horn.loop).toBe(false); expect(horn.stop).toHaveBeenCalledWith(.7);
     horn.onended?.(); expect(audio.inspect().hornActive).toBe(false); expect(horn.disconnect).toHaveBeenCalledOnce();
   });
-  it('reset clears sources and pass detection without re-fetching', async () => {
+  it('reinicio limpia fuentes y paso detección sin volver un buscar', async () => {
     await unlock(); audio.reset(); frame(); expect(context.sources).toHaveLength(12); expect(audio.inspect().horns).toBe(0); expect(fetch).toHaveBeenCalledTimes(2);
   });
-  it('re-enables after an earlier muted gesture without requiring another scene click', async () => {
+  it('reactiva tras un antes silenciado gesto sin requerir otro escena clic', async () => {
     allowed = false; events.dispatchEvent(new Event('pointerdown')); expect(fetch).not.toHaveBeenCalled();
     allowed = true; audio.sync(); await vi.waitFor(() => expect(audio.inspect().ready).toBe(true)); frame(); expect(audio.inspect().active).toBe(true);
   });
-  it('fails quietly and rate-limits retries instead of blocking gameplay', async () => {
+  it('falla silenciosamente y limita la tasa reintentos en cambio de bloqueo jugabilidad', async () => {
     vi.mocked(fetch).mockRejectedValue(new Error('offline')); const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     events.dispatchEvent(new Event('pointerdown')); await vi.waitFor(() => expect(warn).toHaveBeenCalledOnce());
     frame(); events.dispatchEvent(new Event('keydown')); expect(fetch).toHaveBeenCalledTimes(2); expect(audio.inspect().engines).toBe(0);
   });
-  it('disposes listeners, cancels loads and closes audio resources', async () => {
+  it('libera oyentes, cancela carga y cierra audio recursos', async () => {
     await unlock(); audio.dispose(); expect(context.close).toHaveBeenCalledOnce();
     events.dispatchEvent(new Event('pointerdown')); doc.dispatchEvent(new Event('visibilitychange')); frame();
     expect(fetch).toHaveBeenCalledTimes(2); expect(audio.inspect().engines).toBe(0);

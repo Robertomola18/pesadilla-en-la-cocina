@@ -23,7 +23,7 @@ function place(item: Item = { kind: 'lettuce', state: 'raw' }, st = station('boa
   game.interact(game.state.chefs[id], st);
 }
 
-describe('successful action cues', () => {
+describe('correcto acción señales', () => {
   it.each(['board', 'counter', 'grill'] as const)('emits exactly one station-anchored placement for %s', kind => {
     const st = station(kind); const item: Item = kind === 'grill' ? { kind: 'patty', state: 'raw' } : { kind: 'tomato', state: 'raw' };
     target(st); game.state.chefs[0].held = item;
@@ -34,7 +34,7 @@ describe('successful action cues', () => {
     tick(.2); expect(game.actionEffects).toHaveLength(1);
   });
 
-  it('celebrates adding prepared food to a station plate, not collecting food onto a held plate', () => {
+  it('celebra unñadir preparado comida un un estación plato, ningún recoger comida sobre un sostenido plato', () => {
     const st = station('counter'); st.item = { kind: 'plate', parts: [] };
     place({ kind: 'tomato', state: 'chopped' }, st);
     expect(game.actionEffects).toHaveLength(1);
@@ -49,7 +49,7 @@ describe('successful action cues', () => {
     expect(game.actionEffects).toHaveLength(1);
   });
 
-  it('does not celebrate blocked, invalid, duplicate, burning, or discarded placements', () => {
+  it('hace ningún celebrar bloqueado, ningún válido, duplicado, arder, o desechado colocaciones', () => {
     const st = station('counter');
     st.item = { kind: 'bun', state: 'raw' }; place({ kind: 'tomato', state: 'raw' }, st);
     st.item = { kind: 'plate', parts: [] }; place({ kind: 'tomato', state: 'raw' }, st);
@@ -67,7 +67,7 @@ describe('successful action cues', () => {
     game.interact(game.state.chefs[0], station('counter')); expect(game.actionEffects).toHaveLength(0);
   });
 
-  it('emits washing only on completion, exactly once even while Work is held', () => {
+  it('emite lavado individual en finalización, exactamente una vez incluso mientras Trabajar es sostenido', () => {
     const sink = station('sink'); place({ kind: 'dirty' }, sink); target(sink);
     tick(2.4, [{ ...idle, work: true }]); expect(game.actionEffects).toHaveLength(0);
     tick(.12, [{ ...idle, work: true }]);
@@ -79,7 +79,7 @@ describe('successful action cues', () => {
     tick(1, [{ ...idle, work: true }]); expect(game.actionEffects).toHaveLength(0);
   });
 
-  it('requires hands-free work and never turns chopping into a wash celebration', () => {
+  it('requiere sin manos trabajo y nunca giros corte en un lavar celebración', () => {
     const sink = station('sink'); sink.item = { kind: 'dirty' }; target(sink);
     game.state.chefs[0].held = { kind: 'bun', state: 'raw' };
     tick(3, [{ ...idle, work: true }]); expect(game.actionEffects).toHaveLength(0);
@@ -89,7 +89,7 @@ describe('successful action cues', () => {
     expect(game.actionEffects.every(effect => effect.kind === 'chop')).toBe(true);
   });
 
-  it('keeps co-op chef reactions independent when place and wash succeed together', () => {
+  it('mantiene cooperativo cocinero reacciones independiente cuando colocar y lavar tener éxito juntos', () => {
     game.select(0, 'coop'); game.start(true);
     const board = station('board'), sink = station('sink');
     target(board, 0); target(sink, 1);
@@ -101,7 +101,7 @@ describe('successful action cues', () => {
     expect(game.actionEffects).toHaveLength(2);
   });
 
-  it('credits only the chef who completes a shared sink and excludes the inactive solo chef', () => {
+  it('credits individual el cocinero quien completa un compartido fregadero y excluye el inactivo individual cocinero', () => {
     const sink = station('sink'); sink.item = { kind: 'dirty' }; sink.progress = .999;
     Object.assign(game.state.chefs[1], { x: sink.x, z: sink.z + 1.25, facing: Math.PI });
     game.update(.02, [idle, { ...idle, work: true }]); expect(game.actionEffects).toHaveLength(0);
@@ -112,7 +112,7 @@ describe('successful action cues', () => {
     expect(game.actionEffects).toHaveLength(1); expect(game.actionEffects[0].chefId).toBe(0);
   });
 
-  it('freezes cue age and all sampled poses/particles while paused, then expires', () => {
+  it('congela señal tiempo y todo muestreado sitúun/partículas mientras en pausa, luego caduca', () => {
     place(); tick(.1);
     const effect = game.actionEffects[0];
     const pose = sampleChefAction(effect, game.state.elapsed, false);
@@ -124,14 +124,14 @@ describe('successful action cues', () => {
     game.pause(false); tick(.7); expect(game.actionEffects).toHaveLength(0);
   });
 
-  it('clears feedback on restart, navigation, layout selection, and shift end', () => {
+  it('limpia comentarios en reinicio, navegación, distribución selección, y turno fin', () => {
     place(); game.start(); expect(game.actionEffects).toHaveLength(0);
     place(); game.setPhase('menu'); expect(game.actionEffects).toHaveLength(0);
     game.start(); place(); game.select(0, 'coop'); expect(game.actionEffects).toHaveLength(0);
     game.start(); place(); game.finish(); expect(game.actionEffects).toHaveLength(0);
   });
 
-  it('bounds rapid repeated effects, uses unique IDs, and never changes collision or inventory', () => {
+  it('límites rápido repetido efectos, usa único identificadores, y nunca cambios colisión o inventario', () => {
     const st = station('board'); const chef = game.state.chefs[0]; const position = [chef.x, chef.z];
     for (let i = 0; i < 100; i++) { place({ kind: 'tomato', state: 'raw' }, st); game.interact(chef, st); }
     expect(game.actionEffects).toHaveLength(MAX_ACTION_EFFECTS);
@@ -142,7 +142,7 @@ describe('successful action cues', () => {
   });
 });
 
-describe('action animation sampling', () => {
+describe('acción animación muestreo', () => {
   const makeEffect = (kind: ChefActionEffect['kind']): ChefActionEffect => ({ id: 1, kind, chefId: 0, stationId: 'test', x: 2, z: 3, startedAt: 10 });
   it.each(['place', 'wash'] as const)('%s squashes, stretches, preserves volume, and settles exactly', kind => {
     const effect = makeEffect(kind);
@@ -157,7 +157,7 @@ describe('action animation sampling', () => {
     expect(sampleChefAction(effect, 10.2, true)).toEqual({ width: 1, height: 1, lift: 0 });
   });
 
-  it('gives washing a taller rebound and hop than placing', () => {
+  it('da lavado un más alto rebote y salto que colocando', () => {
     const wash = sampleChefAction(makeEffect('wash'), 10.22, false);
     const placePose = sampleChefAction(makeEffect('place'), 10.16, false);
     expect(wash.height).toBeGreaterThan(placePose.height); expect(wash.lift).toBeGreaterThan(0);

@@ -6,8 +6,8 @@ import { RECIPES } from '@/game/config';
 import type { Recipe } from '@/game/types';
 
 const expected: Record<Recipe, string[]> = {
-  salad: ['Chopped lettuce', 'Chopped tomato'],
-  burger: ['Chopped lettuce', 'Chopped tomato', 'Grilled patty', 'Bun'],
+  salad: ['Lechuga picada', 'Tomate picado'],
+  burger: ['Lechuga picada', 'Tomate picado', 'Carne a la parrilla', 'Bun'],
 };
 
 test.each(['salad', 'burger'] as const)('%s shows precisely its required ingredients as accessible icons', async recipe => {
@@ -20,33 +20,33 @@ test.each(['salad', 'burger'] as const)('%s shows precisely its required ingredi
   expect(list.element().querySelectorAll('svg title')).toHaveLength(expected[recipe].length);
 });
 
-test('live orders replace text recipes while preserving dish art and patience', async () => {
+test('en vivo pedidos reemplazar texto recetas mientras preservando plato arte y paciencia', async () => {
   const game = new KitchenEngine(); game.start(false);
   game.state.orders = [
     { id: 1, recipe: 'salad', remaining: 40, duration: 60 },
     { id: 2, recipe: 'burger', remaining: 12, duration: 60 },
   ];
   const screen = await render(<GameHUD state={game.state} />);
-  const orders = screen.getByRole('region', { name: 'Active orders' });
+  const orders = screen.getByRole('region', { name: 'Pedidos activos' });
   expect(orders.getByRole('article').all()).toHaveLength(2);
   for (const recipe of ['salad', 'burger'] as const) {
     await expect.element(orders.getByRole('img', { name: RECIPES[recipe].name, exact: true })).toBeVisible();
     expect(orders.getByRole('list', { name: `${RECIPES[recipe].name} ingredients` }).getByRole('img').all()).toHaveLength(expected[recipe].length);
   }
-  await expect.element(orders.getByRole('progressbar', { name: 'Rooftop burger patience' })).toHaveAttribute('value', '12');
-  expect(orders.element().textContent).not.toContain('Lettuce · Tomato');
+  await expect.element(orders.getByRole('progressbar', { name: 'Hamburguesa de la azotea patience' })).toHaveAttribute('value', '12');
+  expect(orders.element().textContent).not.toContain('Lechuga · Tomate');
   expect(orders.element().textContent).not.toContain('Bun · Patty');
 });
 
-test('briefing uses the same ingredient icons without removing cooking instructions', async () => {
+test('preparación usa el mismo ingrediente iconos sin quitar cocción instrucciones', async () => {
   const game = new KitchenEngine();
   const screen = await render(<Briefing state={game.state} go={() => {}} start={() => {}} />);
   const recipes = screen.getByRole('region', { name: 'Recipes' });
   for (const recipe of ['salad', 'burger'] as const) {
     expect(recipes.getByRole('list', { name: `${RECIPES[recipe].name} ingredients` }).getByRole('img').all()).toHaveLength(expected[recipe].length);
   }
-  expect(recipes.element().textContent).toContain('Chop');
-  expect(recipes.element().textContent).toContain('Grill');
-  expect(recipes.element().textContent).toContain('Serve');
-  await expect.element(screen.getByRole('button', { name: 'Start shift', exact: true })).toBeVisible();
+  expect(recipes.element().textContent).toContain('Cortar');
+  expect(recipes.element().textContent).toContain('Parrilla');
+  expect(recipes.element().textContent).toContain('Servir');
+  await expect.element(screen.getByRole('button', { name: 'Empezar turno', exact: true })).toBeVisible();
 });

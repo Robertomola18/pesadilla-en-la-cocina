@@ -68,7 +68,7 @@ const DinerView = memo(function DinerView({ guest, ambient = false, bubbleMaps }
       const kind = active && !ambient ? emotion.kind : null;
       badge.hidden = kind === null;
       if (badge.dataset.emotion !== (kind ?? 'none')) badge.dataset.emotion = kind ?? 'none';
-      const label = kind === 'happy' ? `Happy guest — ${RECIPES[guest.recipe].name} served` : guest.outcome === 'missed' ? 'Angry guest — left after waiting too long' : 'Angry guest — waiting too long';
+      const label = kind === 'happy' ? `Happy guest — ${RECIPES[guest.recipe].name} served` : guest.outcome === 'missed' ? 'Cliente enfadado — se ha ido tras esperar demasiado' : 'Cliente enfadado — esperando demasiado';
       if (badge.getAttribute('aria-label') !== label) badge.setAttribute('aria-label', label);
       badge.style.opacity = String(emotion.opacity);
       badge.style.transform = `translateY(calc(-50% - ${emotion.lift}px)) scale(${emotion.scale})`;

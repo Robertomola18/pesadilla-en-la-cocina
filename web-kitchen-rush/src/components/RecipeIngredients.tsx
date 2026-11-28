@@ -4,9 +4,9 @@ import type { Ingredient, Recipe } from '@/game/types';
 import { cn } from '@/lib/utils';
 
 const INGREDIENTS: Record<string, { kind: Ingredient; label: string }> = {
-  'lettuce:chopped': { kind: 'lettuce', label: 'Chopped lettuce' },
-  'tomato:chopped': { kind: 'tomato', label: 'Chopped tomato' },
-  'patty:cooked': { kind: 'patty', label: 'Grilled patty' },
+  'lettuce:chopped': { kind: 'lettuce', label: 'Lechuga picada' },
+  'tomato:chopped': { kind: 'tomato', label: 'Tomate picado' },
+  'patty:cooked': { kind: 'patty', label: 'Carne a la parrilla' },
   'bun:raw': { kind: 'bun', label: 'Bun' },
 };
 

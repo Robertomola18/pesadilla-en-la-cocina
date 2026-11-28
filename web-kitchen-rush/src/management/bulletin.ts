@@ -11,16 +11,16 @@ export interface BulletinReadout {
 /** A read-only view of actual guests and achieved events. Never fabricates promotions or scheduled events. */
 export function readBulletin(state: RestaurantState, paused: boolean): BulletinReadout {
   const closing = state.phase === 'service' && state.elapsed >= DAY_LENGTH;
-  const status = state.phase === 'report' ? 'CLOSED' : state.phase === 'planning' ? 'BEFORE SERVICE' : paused ? 'PAUSED' : closing ? 'LAST ORDERS' : 'OPEN NOW';
+  const status = state.phase === 'report' ? 'CLOSED' : state.phase === 'planning' ? 'BEFORE SERVICIO' : paused ? 'EN PAUSA' : closing ? 'LAST ORDERS' : 'ABIERTO AHORA';
   const notices: BulletinNotice[] = [];
-  if (closing) notices.push({ id: 'closing', label: 'SERVICE UPDATE', title: 'Last orders', detail: 'Finishing meals for our remaining guests.' });
-  else if (state.phase === 'report') notices.push({ id: 'closed', label: `DAY ${state.day} COMPLETE`, title: 'See you next time', detail: `${state.totals.served} guests served this service.` });
-  else if (state.day === 1) notices.push({ id: 'opening', label: 'SPECIAL OCCASION', title: 'Grand opening', detail: state.phase === 'planning' ? 'Our first service opens when you are ready.' : 'Our very first service. Welcome, neighbors!' });
-  else notices.push({ id: 'service', label: `DAY ${state.day}`, title: state.phase === 'planning' ? 'See you at 17:00' : 'Welcome, neighbors', detail: state.phase === 'planning' ? 'Getting the rooftop ready for a new service.' : 'Good food. Great company.' });
-  if (state.expanded) notices.push({ id: 'expanded', label: 'ROOFTOP NEWS', title: 'More room for you', detail: 'Our expanded terrace is part of the neighborhood.' });
-  if (state.lifetimeServed >= 5) notices.push({ id: 'milestone', label: 'CELEBRATING TOGETHER', title: `${state.lifetimeServed} guests served`, detail: 'A little rooftop. So many good meals.' });
+  if (closing) notices.push({ id: 'closing', label: 'SERVICIO UPDATE', title: 'Últimas rondas', detail: 'Terminando los platos de los clientes que quedan.' });
+  else if (state.phase === 'report') notices.push({ id: 'closed', label: `DAY ${state.day} COMPLETE`, title: 'Hasta la próxima', detail: `${state.totals.served} clientes servidos en este servicio.` });
+  else if (state.day === 1) notices.push({ id: 'opening', label: 'SPECIAL OCCASION', title: 'Grand opening', detail: state.phase === 'planning' ? 'Nuestro primer servicio abre cuando quieras.' : 'Nuestro primer servicio. ¡Bienvenidos, vecinos!' });
+  else notices.push({ id: 'service', label: `DAY ${state.day}`, title: state.phase === 'planning' ? 'Hasta las 17:00' : 'Welcome, neighbors', detail: state.phase === 'planning' ? 'Preparando la azotea para un nuevo servicio.' : 'Good food. Great company.' });
+  if (state.expanded) notices.push({ id: 'expanded', label: 'ROOFTOP NEWS', title: 'Más espacio para ti', detail: 'Nuestra terraza ampliada ya es parte del barrio.' });
+  if (state.lifetimeServed >= 5) notices.push({ id: 'milestone', label: 'CELEBRATING TOGETHER', title: `${state.lifetimeServed} clientes servidos`, detail: 'A little rooftop. So many good meals.' });
   for (const dish of Object.keys(DISHES) as Dish[]) {
-    if (state.menu[dish].enabled) notices.push({ id: dish, label: 'ON THE MENU', title: DISHES[dish].name, detail: `$${state.menu[dish].price} · Made with love on the rooftop.` });
+    if (state.menu[dish].enabled) notices.push({ id: dish, label: 'EN LA CARTA', title: DISHES[dish].name, detail: `$${state.menu[dish].price} · Hecho con cariño en la azotea.` });
   }
   return {
     name: state.name, day: state.day, guests: state.guests.length,

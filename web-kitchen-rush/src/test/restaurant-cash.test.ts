@@ -5,8 +5,8 @@ import { SAVE_KEY } from '@/management/types';
 
 const receipt = (amount: number, id = 1): CashReceipt => ({ id, amount, tip: 2, source: 'service', guestId: id + 20, clock: 0 });
 
-describe('real income receipts', () => {
-  it('emits one receipt per paid guest with the exact price and tip, never for expenses', () => {
+describe('real ingresos resúmenes', () => {
+  it('emite uno resumen por pagado cliente con el exacto precio y propina, nunca para gastos', () => {
     const engine = new RestaurantEngine(); engine.open();
     let seen = 0, paid = 0, count = 0, bonuses = 0;
     for (let i = 0; i < 2300 && engine.state.day === 1; i++) {
@@ -26,19 +26,19 @@ describe('real income receipts', () => {
     expect(count).toBe(report.served); expect(bonuses).toBe(engine.state.lifetimeChallengeBonus); expect(paid).toBe(report.revenue + report.tips);
     expect(engine.state.cash).toBe(1250 + report.profit + bonuses);
   });
-  it('only emits successful sale, milestone and loan receipts with truthful sources', () => {
+  it('individual emite correcto venta, hito y préstamo resúmenes con veraz fuentes', () => {
     const engine = new RestaurantEngine();
     engine.hire('chef'); engine.place({ id: -1, kind: 'plant', x: 1, z: 1, rotation: 0 });
-    engine.claim('first-service'); engine.loan(); engine.sell(-99);
+    engine.claim('primera-service'); engine.loan(); engine.sell(-99);
     expect(engine.incomeReceipts).toEqual([]);
     engine.sell(6); expect(engine.incomeReceipts[0]).toMatchObject({ source: 'sale', amount: 45, guestId: null });
-    engine.state.lifetimeServed = 5; engine.claim('first-service'); engine.claim('first-service');
+    engine.state.lifetimeServed = 5; engine.claim('primera-service'); engine.claim('primera-service');
     expect(engine.incomeReceipts).toHaveLength(2);
     expect(engine.incomeReceipts[1]).toMatchObject({ source: 'milestone', amount: 180 });
     engine.state.cash = 100; engine.loan(); engine.loan();
     expect(engine.incomeReceipts).toHaveLength(3); expect(engine.incomeReceipts[2]).toMatchObject({ source: 'loan', amount: 600 });
   });
-  it('does not save or replay receipts and reset clears them without recycling IDs', () => {
+  it('hace ningún guardado o reproducción resúmenes y reinicio limpia los sin reciclaje identificadores', () => {
     const store = new Map<string, string>();
     const storage = { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value); } };
     const engine = new RestaurantEngine(storage); engine.sell(6);
@@ -50,15 +50,15 @@ describe('real income receipts', () => {
   });
 });
 
-describe('visual cash counter', () => {
-  it('eases up to the exact balance without overshooting or mutating credited money', () => {
+describe('visual efectivo encimera', () => {
+  it('suaviza arriba un el exacto saldo sin pasarse o modificar acreditado dinero', () => {
     const animation = new CashAnimation(100);
     animation.sync(130, [receipt(30)]); expect(animation.displayed).toBe(100);
     animation.advance(.2, false, false); expect(animation.displayed).toBeGreaterThan(100); expect(animation.displayed).toBeLessThan(130);
     animation.advance(CASH_COUNT_SECONDS, false, false); expect(animation.displayed).toBe(130); expect(animation.balance).toBe(130);
     animation.advance(2, false, false); expect(animation.notice).toBeNull();
   });
-  it('handles simultaneous payments and costs, then rapid payments without dropping amounts', () => {
+  it('gestiona simultáneo pagos y costes, luego rápido pagos sin caer importes', () => {
     const animation = new CashAnimation(100);
     animation.sync(150, [receipt(25), receipt(25, 2)]); expect(animation.notice?.amount).toBe(50);
     animation.advance(.2, false, false); const shown = animation.displayed;
@@ -67,12 +67,12 @@ describe('visual cash counter', () => {
     expect(animation.notice).toMatchObject({ amount: 80, tip: 6 });
     animation.advance(1, false, false); expect(animation.displayed).toBe(168);
   });
-  it('never celebrates a balance sync, deduction or initial balance', () => {
+  it('nunca celebra un saldo sincronización, deducción o inicial saldo', () => {
     const animation = new CashAnimation(1250); animation.sync(1100, []);
     expect(animation.displayed).toBe(1100); expect(animation.notice).toBeNull();
     animation.sync(1250, []); expect(animation.notice).toBeNull(); expect(animation.displayed).toBe(1250);
   });
-  it('freezes while paused and reduced motion settles immediately without replay when re-enabled', () => {
+  it('congela mientras en pausa y reducido movimiento estabiliza inmediatamente sin reproducción cuando reactivado', () => {
     const animation = new CashAnimation(100); animation.sync(140, [receipt(40)]);
     animation.advance(1, true, false); expect(animation.displayed).toBe(100); expect(animation.notice).not.toBeNull();
     animation.advance(.1, true, true); expect(animation.displayed).toBe(140);

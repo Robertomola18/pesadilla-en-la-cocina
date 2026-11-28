@@ -20,8 +20,8 @@ function target(kind: StationKind) {
   return station;
 }
 
-describe('interaction hop sampling', () => {
-  it('starts and settles exactly at ground level, with a small bounded apex', () => {
+describe('interacción salto muestreo', () => {
+  it('empieza y estabiliza exactamente en suelo nivel, con un pequeño limitado ápice', () => {
     const cue = { startedAt: 10 };
     expect(sampleChefHop(undefined, 10, false)).toBe(0);
     for (const age of [-1, 0, CHEF_HOP_SECONDS, 1]) expect(sampleChefHop(cue, 10 + age, false)).toBe(0);
@@ -31,7 +31,7 @@ describe('interaction hop sampling', () => {
       expect(lift).toBeGreaterThanOrEqual(0); expect(lift).toBeLessThanOrEqual(CHEF_HOP_HEIGHT);
     }
   });
-  it('has smooth takeoff, apex and landing without dependence on frame rate', () => {
+  it('tiene suave despegue, ápice y aterrizaje sin dependencia en fotograma ritmo', () => {
     const cue = { startedAt: 0 }, dt = .0001;
     expect(sampleChefHop(cue, dt, false) / dt).toBeLessThan(.002);
     expect(sampleChefHop(cue, CHEF_HOP_SECONDS - dt, false) / dt).toBeLessThan(.002);
@@ -42,7 +42,7 @@ describe('interaction hop sampling', () => {
       expect(sampleChefHop(cue, elapsed, false)).toBeCloseTo(sampleChefHop(cue, .18, false), 10);
     }
   });
-  it('suppresses all lift under reduced motion without changing the cue', () => {
+  it('suprime todo elevación bajo reducido movimiento sin cambiar el señal', () => {
     const cue = { startedAt: 0 };
     expect(sampleChefHop(cue, .19, true)).toBe(0);
     expect(sampleChefHop(cue, .19, false)).toBe(CHEF_HOP_HEIGHT);
@@ -50,15 +50,15 @@ describe('interaction hop sampling', () => {
   });
 });
 
-describe('visual-only hop lifecycle', () => {
-  it('responds in open space without creating a successful-action particle effect', () => {
+describe('individual visual salto ciclo de vida', () => {
+  it('responde en abierto espacio sin creando un acción correcta partícula efecto', () => {
     game.update(.02, [pick]);
     expect(game.state.chefs[0].near).toBeNull();
     expect(game.chefHops.get(0)).toEqual({ startedAt: .02 });
     tick(.1); expect(sampleChefHop(game.chefHops.get(0), game.state.elapsed, false)).toBeGreaterThan(0);
     expect(game.actionEffects).toHaveLength(0);
   });
-  it('picks and places immediately even while a previous hop is airborne', () => {
+  it('coge y coloca inmediatamente incluso mientras un anterior salto es en el aire', () => {
     target('lettuce'); game.update(.02, [pick]);
     expect(game.state.chefs[0].held).toEqual({ kind: 'lettuce', state: 'raw' });
     const cue = game.chefHops.get(0);
@@ -68,7 +68,7 @@ describe('visual-only hop lifecycle', () => {
     expect(game.chefHops.get(0)).toBe(cue);
     expect(game.actionEffects).toHaveLength(1); expect(game.actionEffects[0].kind).toBe('place');
   });
-  it('hops on a blocked interaction without changing inventory or fabricating success', () => {
+  it('saltos en un bloqueado interacción sin cambiar inventario o inventando éxito', () => {
     const board = target('board'); board.item = { kind: 'tomato', state: 'raw' };
     game.state.chefs[0].held = { kind: 'lettuce', state: 'raw' };
     game.update(.02, [pick]);
@@ -76,14 +76,14 @@ describe('visual-only hop lifecycle', () => {
     expect(board.item).toEqual({ kind: 'tomato', state: 'raw' });
     expect(game.state.chefs[0].held).toEqual({ kind: 'lettuce', state: 'raw' });
   });
-  it('does not restart or queue hops on rapid presses, then accepts a press after landing', () => {
+  it('hace ningún reinicio o cola saltos en rápido pulsa, luego acepta un pulsar tras aterrizaje', () => {
     game.update(.02, [pick]); const cue = game.chefHops.get(0);
     tick(.3, [pick]); expect(game.chefHops.get(0)).toBe(cue); expect(game.chefHops.size).toBe(1);
     tick(.1); expect(game.chefHops.size).toBe(0);
     game.update(.02, [pick]); expect(game.chefHops.get(0)?.startedAt).toBe(game.state.elapsed);
     tick(1); expect(game.chefHops.size).toBe(0);
   });
-  it('keeps co-op timing independent and ignores P2 in solo', () => {
+  it('mantiene cooperativo tiempo independiente y ignora P2 en individual', () => {
     game.update(.02, [idle, pick]); expect(game.chefHops.size).toBe(0);
     game.select(0, 'coop'); game.start(true);
     game.update(.02, [pick, idle]); tick(.1); game.update(.02, [idle, pick]);
@@ -92,7 +92,7 @@ describe('visual-only hop lifecycle', () => {
     expect(game.chefHops.get(1)?.startedAt).toBe(game.state.elapsed);
     tick(.28); expect(game.chefHops.has(0)).toBe(false); expect(game.chefHops.has(1)).toBe(true);
   });
-  it('freezes in midair on pause, ignores paused input and resumes to an exact landing', () => {
+  it('congela en en el aire en pausa, ignora en pausa entrada y reanuda un un exacto aterrizaje', () => {
     game.update(.02, [pick]); tick(.19); game.pause(true);
     const cue = game.chefHops.get(0), time = game.state.elapsed, lift = sampleChefHop(cue, time, false);
     tick(2, [pick, pick]); expect(game.state.elapsed).toBe(time); expect(game.chefHops.get(0)).toBe(cue);
@@ -123,13 +123,13 @@ describe('visual-only hop lifecycle', () => {
     }
     expect(game.canMove(0, -3.5)).toBe(false);
   });
-  it('keeps carried food attached while hopping away from stations', () => {
+  it('mantiene llevado comida adjunto mientras saltando fuera desde estaciones', () => {
     const food = { kind: 'plate' as const, parts: ['tomato:chopped', 'lettuce:chopped'] };
     game.state.chefs[0].held = food; game.update(.02, [pick]); tick(.2);
     expect(game.state.chefs[0].held).toBe(food); expect(game.state.chefs[0].near).toBeNull();
     expect(sampleChefHop(game.chefHops.get(0), game.state.elapsed, false)).toBeGreaterThan(.2);
   });
-  it('does not turn held work into repeated hops or slow chopping', () => {
+  it('hace ningún giro sostenido trabajo en repetido saltos o lento corte', () => {
     const board = target('board'); board.item = { kind: 'tomato', state: 'raw' };
     tick(1.8, [{ ...idle, work: true }]);
     expect(game.chefHops.size).toBe(0); expect(board.item).toEqual({ kind: 'tomato', state: 'chopped' });

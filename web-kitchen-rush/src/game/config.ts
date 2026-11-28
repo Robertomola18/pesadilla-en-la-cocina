@@ -15,32 +15,32 @@ export const MAX_ACTIVE_ORDERS = 4;
 /** A gentler first shift, then faster arrivals and shorter waits in both modes. */
 export const SHIFTS: Shift[] = [
   {
-    name: 'Golden Hour', subtitle: 'A little sunshine. A little chaos.', description: 'Room to breathe. Time to find your rhythm.', thresholds: [300, 500, 700],
+    name: 'Hora dorada', subtitle: 'Un poco de sol. Un poco de caos.', description: 'Espacio para respirar. Tiempo para encontrar tu ritmo.', thresholds: [300, 500, 700],
     service: { solo: { arrivalSeconds: 28, patienceSeconds: 110 }, coop: { arrivalSeconds: 20, patienceSeconds: 85 } },
   },
   {
-    name: 'Dinner Rush', subtitle: 'A tighter kitchen. A bigger rush.', description: 'Split prep islands and a faster dinner crowd.', thresholds: [400, 650, 900],
+    name: 'Avalancha de cenas', subtitle: 'Una cocina más apretada. Una avalancha mayor.', description: 'Islas de preparación separadas y clientes de cena más rápidos.', thresholds: [400, 650, 900],
     service: { solo: { arrivalSeconds: 22, patienceSeconds: 90 }, coop: { arrivalSeconds: 16, patienceSeconds: 70 } },
   },
   {
-    name: 'Last Call', subtitle: 'One rooftop. All the pressure.', description: 'Narrow lanes, impatient guests, your finest service.', thresholds: [500, 800, 1100],
+    name: 'Última ronda', subtitle: 'Una azotea. Toda la presión.', description: 'Pasillos estrechos, clientes impacientes, tu mejor servicio.', thresholds: [500, 800, 1100],
     service: { solo: { arrivalSeconds: 17, patienceSeconds: 70 }, coop: { arrivalSeconds: 12, patienceSeconds: 55 } },
   },
 ];
 export const RECIPES: Record<Recipe, { name: string; parts: string[]; points: number }> = {
-  salad: { name: 'Garden salad', parts: ['lettuce:chopped', 'tomato:chopped'], points: 50 },
-  burger: { name: 'Rooftop burger', parts: ['lettuce:chopped', 'tomato:chopped', 'patty:cooked', 'bun:raw'], points: 80 },
+  salad: { name: 'Ensalada de huerta', parts: ['lettuce:chopped', 'tomato:chopped'], points: 50 },
+  burger: { name: 'Hamburguesa de la azotea', parts: ['lettuce:chopped', 'tomato:chopped', 'patty:cooked', 'bun:raw'], points: 80 },
 };
-export const LABELS: Record<StationKind, string> = { lettuce: 'Lettuce', tomato: 'Tomato', patty: 'Patties', bun: 'Buns', board: 'Chop', grill: 'Grill', sink: 'Wash', plates: 'Clean plates', counter: 'Prep', serve: 'Serve here', dirty: 'Dirty plates', trash: 'Discard', extinguisher: 'Extinguisher' };
+export const LABELS: Record<StationKind, string> = { lettuce: 'Lechuga', tomato: 'Tomate', patty: 'Carne', bun: 'Panecillos', board: 'Cortar', grill: 'Parrilla', sink: 'Lavar', plates: 'Platos limpios', counter: 'Preparación', serve: 'Servir aquí', dirty: 'Platos sucios', trash: 'Desechar', extinguisher: 'Extintor' };
 export const PRACTICE_STEPS = [
-  'Take lettuce from the front crate. Move with WASD, then press E nearby.',
-  'Place lettuce on a chopping board with E. Hold F to chop it.',
-  'Pick up chopped lettuce. Put it on an empty prep counter for now.',
-  'Take a clean plate at the back right. E combines a plate with chopped food.',
-  'Chop a tomato too, then add it to your lettuce plate with E.',
-  'Carry the finished salad to the right serving hatch. Press E to serve!',
-  'Great service! Dirty plates return on the right. Place one in the sink and hold F.',
-  'You’re ready! Try a burger, or exit practice and start a timed shift.',
+  'Coge lechuga del cajón delantero. Muévete con WASD y pulsa E cerca.',
+  'Coloca la lechuga en la tabla de cortar con E. Mantén F para picarla.',
+  'Coge la lechuga picada. Déjala sobre una encimera de preparación vacía.',
+  'Coge un plato limpio al fondo a la derecha. E junta el plato con la comida picada.',
+  'Pica también un tomate y añádelo al plato de lechuga con E.',
+  'Lleva la ensalada terminada a la ventanilla de servicio de la derecha. ¡Pulsa E para servir!',
+  '¡Buen servicio! Los platos sucios vuelven por la derecha. Pon uno en el fregadero y mantén F.',
+  '¡Ya estás listo! Prueba una hamburguesa o sal de la práctica y empieza un turno cronometrado.',
 ];
 /** Score targets are lower in solo without changing recipe or scoring rules. */
 export function targets(level: number, mode: Mode): number[] { return SHIFTS[level].thresholds.map(n => mode === 'solo' ? Math.round(n * .6) : n); }
@@ -50,10 +50,10 @@ export function recipeFor(item: Item | null): Recipe | null {
   return (Object.keys(RECIPES) as Recipe[]).find(recipe => RECIPES[recipe].parts.length === item.parts.length && RECIPES[recipe].parts.every(p => item.parts.includes(p))) ?? null;
 }
 export function itemLabel(item: Item | null): string {
-  if (!item) return 'Empty hands';
-  if (item.kind === 'plate') return recipeFor(item) ? RECIPES[recipeFor(item)!].name : item.parts.length ? `Plate: ${item.parts.map(p => p.split(':')[0]).join(' + ')}` : 'Clean plate';
-  if (item.kind === 'dirty') return 'Dirty plate';
-  if (item.kind === 'extinguisher') return 'Extinguisher';
+  if (!item) return 'Manos vacías';
+  if (item.kind === 'plate') return recipeFor(item) ? RECIPES[recipeFor(item)!].name : item.parts.length ? `Emplatar: ${item.parts.map(p => p.split(':')[0]).join(' + ')}` : 'Plato limpio';
+  if (item.kind === 'dirty') return 'Plato sucio';
+  if (item.kind === 'extinguisher') return 'Extintor';
   return `${item.state === 'raw' ? '' : `${item.state} `}${item.kind}`;
 }
 /** Layouts share a legible perimeter and vary their central prep islands. */

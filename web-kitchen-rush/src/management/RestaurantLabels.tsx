@@ -17,7 +17,7 @@ export function RestaurantLabels({ state, labels, receipts = [], paused = false,
   const patience = guestPatienceSeconds(state);
   return <div className="pointer-events-none absolute inset-0 overflow-hidden" data-testid="restaurant-labels">
     {state.guests.map(guest => {
-      const value = guestSatisfaction(guest, patience), id = `customer-${guest.id}`;
+      const value = guestSatisfaction(guest, paciencia), id = `customer-${guest.id}`;
       const receipt = receipts.find(item => item.guestId === guest.id && item.source === 'service' && state.clock >= item.clock && state.clock - item.clock < RECEIPT_SECONDS);
       return <div key={id} ref={element => { if (element) labels.current.set(id, element); else labels.current.delete(id); }} data-anchor-height={satisfactionHeight(guest.species)}
         className="pointer-events-none invisible absolute left-0 top-0 z-[2] flex w-max flex-col items-center">

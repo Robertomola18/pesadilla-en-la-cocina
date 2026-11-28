@@ -7,7 +7,7 @@ import { RECEIPT_SECONDS } from '@/management/cash-feedback';
 import { money } from '@/management/format';
 import '@/index.css';
 
-it('uses a dollar icon and only animates actual income, with an exact accessible balance', async () => {
+it('usa un dólar icono y individual anima real ingresos, con un exacto accesible saldo', async () => {
   const engine = new RestaurantEngine();
   const screen = await render(<CashRegister engine={engine} />);
   expect(screen.container.querySelector('.lucide-dollar-sign')).not.toBeNull();
@@ -15,7 +15,7 @@ it('uses a dollar icon and only animates actual income, with an exact accessible
   expect(screen.container.querySelector('[data-testid="cash-income"]')).toBeNull();
   engine.sell(6);
   await expect.element(screen.getByTestId('cash-income')).toHaveTextContent('+$45');
-  await expect.element(screen.getByRole('status')).toHaveTextContent('Furniture sold: $45 received');
+  await expect.element(screen.getByRole('status')).toHaveTextContent('Mueble vendido: $45 received');
   await expect.element(screen.getByTestId('cash')).toHaveAttribute('aria-label', 'Cash $1,295');
   await expect.element(screen.getByTestId('cash')).toHaveTextContent('$1,295');
   expect(getComputedStyle(screen.getByTestId('cash-income').element()).pointerEvents).toBe('none');
@@ -26,14 +26,14 @@ it('uses a dollar icon and only animates actual income, with an exact accessible
   await expect.element(screen.getByTestId('cash-income')).not.toBeInTheDocument();
 });
 
-it('does not replay a receipt when mounted after the payment', async () => {
+it('hace ningún reproducción un resumen cuando montado tras el pago', async () => {
   const engine = new RestaurantEngine(); engine.sell(6);
   const screen = await render(<CashRegister engine={engine} />);
   await expect.element(screen.getByTestId('cash')).toHaveTextContent('$1,295');
   await expect.element(screen.getByTestId('cash-income')).not.toBeInTheDocument();
 });
 
-it('projects the exact payment and tip with the guest meter, then removes it safely', async () => {
+it('proyecta el exacto pago y propina con el cliente medidor, luego elimina ello de forma segura', async () => {
   const engine = new RestaurantEngine(); engine.open();
   for (let i = 0; i < 1000 && !engine.incomeReceipts.length; i++) engine.update(.1);
   engine.pause(true); engine.state.clock += .4;

@@ -1,106 +1,106 @@
-# Kitchen Rush — Rooftop Restaurant Tycoon
+# Pesadilla en la Cocina — Restaurante en la azotea
 
-A cozy 3D restaurant management sim that runs in your browser. Build a sunset rooftop bistro on a grid, hire and train an autonomous animal crew, set your menu prices and watch real guests arrive, order, eat, tip and leave. Then reinvest the profit, one service day at a time.
+Un simulador de gestión de restaurantes en 3D que se juega en el navegador. Construye un bistró al atardecer en una azotea cuadriculada, contrata y forma a una brigada animal autónoma, fija los precios de la carta y observa cómo llegan los clientes, piden, comen, dejan propina y se van. Después reinvierte las ganancias, jornada a jornada.
 
-Built with **React 19**, **React Three Fiber**, **Three.js**, **TypeScript** and **Vite**. No backend, no accounts. All progress is saved locally in the browser.
+Creado con **React 19**, **React Three Fiber**, **Three.js**, **TypeScript** y **Vite**. En el despliegue, el progreso se guarda por usuario en el servidor y se accede mediante inicio de sesión; el motor de simulación sigue siendo determinista y no inventa cifras.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Kitchen Rush gameplay: an isometric rooftop restaurant with animal guests and staff, surrounded by a sunset city with traffic, milestone and daily challenge cards, and the Build, Team, Menu and Ledger dock" width="100%" />
+  <img src="docs/screenshot.png" alt="Pesadilla en la Cocina: restaurante isométrico en una azotea con clientes y personal animal, rodeado de una ciudad al atardecer con tráfico, tarjetas de hitos y desafíos diarios, y una barra inferior de Construir, Equipo, Carta y Registro" width="100%" />
 </p>
 
-> Every number in the game comes from a deterministic simulation: revenue, tips, wages, guest counts, ratings and offline earnings. The game never shows estimated or made-up figures.
+> Cada cifra del juego procede de una simulación determinista: ingresos, propinas, nóminas, número de clientes, valoración y ganancias mientras estás ausente. El juego nunca muestra estimaciones ni números inventados.
 
 ---
 
-## Table of contents
+## Índice
 
-- [Features](#features)
-- [How to play](#how-to-play)
-- [Quick start](#quick-start)
+- [Características](#características)
+- [Cómo jugar](#cómo-jugar)
+- [Inicio rápido](#inicio-rápido)
 - [Scripts](#scripts)
-- [Project structure](#project-structure)
-- [Architecture](#architecture)
-- [Game rules and economy](#game-rules-and-economy)
-- [Testing](#testing)
-- [Accessibility](#accessibility)
-- [Assets](#assets)
-- [Contributing](#contributing)
-- [Roadmap ideas](#roadmap-ideas)
-- [License](#license)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Arquitectura](#arquitectura)
+- [Reglas del juego y economía](#reglas-del-juego-y-economía)
+- [Pruebas](#pruebas)
+- [Accesibilidad](#accesibilidad)
+- [Recursos](#recursos)
+- [Contribuir](#contribuir)
+- [Ideas para el futuro](#ideas-para-el-futuro)
+- [Licencia](#licencia)
 
 ---
 
-## Features
+## Características
 
-### Build and decorate
-- **Grid-based construction** on a 10×10 rooftop, expandable to 14×10 with the east terrace.
-- **Interiors shop** with Dining, Decor and Kitchen categories, real prices, footprints, benefits and owned-item counts.
-- **Preview before you buy:** a ghost placement with a teal/red footprint, gold alignment guides, a column/row readout and aisle validation. You only pay when you press **Confirm**.
-- Moving furniture is free. Selling refunds 70% of the price.
-- **Pathfinding validation:** a layout is rejected if any guest or staff route gets blocked.
+### Construye y decora
+- **Construcción por casillas** en una azotea de 10×10, ampliable a 14×10 con la terraza este.
+- **Tienda de interiores** con categorías Comedor, Decoración y Cocina, precios reales, huellas, ventajas y número de artículos comprados.
+- **Vista previa antes de comprar:** fantasmita con huella verde/roja, guías de alineación doradas, lectura de columna/fila y validación de pasillos. Solo pagas al pulsar **Confirmar**.
+- Reubicar muebles es gratis. Vender devuelve el 70 % del precio.
+- **Validación de recorridos:** se rechaza una distribución si bloquea la ruta de cualquier cliente o empleado.
 
-### An autonomous restaurant
-- Staff and guests pathfind on their own. **Chefs** cook at prep counters (salads) and grills (burgers). **Servers** deliver food and clear tables.
-- Four original procedural animal species: mouse, crocodile, rabbit and bear. Rigs, faces and animation are authored in code.
-- **Satisfaction meters** above every guest (teal → gold → tomato) are driven by each guest's actual patience timer.
-- Pause plus 1×, 2× and 3× speed.
+### Un restaurante autónomo
+- El personal y los clientes encuentran su camino por sí solos. Los **cocineros** preparan ensaladas en encimeras y hamburguesas en parrillas. Los **camareros** sirven y recogen las mesas.
+- Cuatro especies animales originales generadas por código: ratón, cocodrilo, conejo y oso. Esqueletos, caras y animaciones se crean en el código.
+- **Medidores de satisfacción** sobre cada cliente (verde azulado → dorado → tomate) según su temporizador real de paciencia.
+- Pausa y velocidades 1×, 2× y 3×.
 
-### Run the business
-- **Team:** hire chefs or servers (up to 6). Training makes them faster and raises their daily wage.
-- **Menu:** toggle dishes and set prices. Charging more than the fair price drives some guests away.
-- **Continuous days:** service rolls into the next day automatically, and each day saves an immutable receipt.
-- **Daily receipt:** total revenue (sales + tips), ingredients, wages, rent, loan repayments, net profit, margin, guest counts, rating and change versus the previous day.
-- **Ledger:**
-  - a **weekly revenue chart** by 7-day game weeks
-  - same-period growth comparison against the previous week
-  - a day explorer that opens any of the last 20 receipts
-- **Daily challenges:** three seeded goals per game day, such as gold-star guests, dish sales, fast service, revenue or tips. Rewards are paid automatically once, separate from service profit.
-- **Milestones** and an interest-free **recovery loan** for struggling owners.
-- **Low-capital warning:** a red banner appears when cash can't safely cover the day's closing bills. It has a one-click **Close for renovation** button that finishes current guests before closing.
+### Gestiona el negocio
+- **Equipo:** contrata cocineros o camareros (hasta 6). La formación los hace más rápidos y sube su nómina diaria.
+- **Carta:** activa o desactiva platos y ajusta precios. Cobrar por encima del precio justo hace que algunos clientes se vayan.
+- **Jornadas continuas:** el servicio pasa automáticamente al día siguiente y cada día guarda un resumen inmutable.
+- **Resumen diario:** ingresos totales (ventas + propinas), ingredientes, nóminas, alquiler, devoluciones de préstamo, beneficio neto, margen, número de clientes, valoración y cambio respecto al día anterior.
+- **Registro:**
+  - **gráfico de ingresos semanales** por semanas de juego de 7 días
+  - comparación de crecimiento con el mismo periodo de la semana anterior
+  - explorador de días que abre cualquiera de los últimos 20 resúmenes
+- **Desafíos diarios:** tres objetivos con semilla por jornada, como clientes estrella, ventas de platos, servicio rápido, ingresos o propinas. Las recompensas se abonan una sola vez, aparte del beneficio del servicio.
+- **Hitos** y un **préstamo de recuperación** sin intereses para propietarios en apuros.
+- **Aviso de capital bajo:** aparece una banda roja cuando el efectivo no cubre con seguridad las cuentas del cierre. Incluye un botón **Cerrar por obras** que termina antes con los clientes actuales.
 
-### Offline progress you can trust
-- When you leave, the departure time is saved. When you return, the game **replays the elapsed time at 1× through the same simulation step**, in chunks and with checkpoints.
-- An explicit pause, renovation or too little startup cash stops offline work, so you never wake up to endless offline debt.
-- A "While you were away" summary shows actual days completed, guests served and the cash change.
+### Progreso mientras no estás, fiable
+- Al salir se guarda la hora de salida. Al volver, el juego **reproduce el tiempo transcurrido a 1× con el mismo paso de simulación**, por bloques y con puntos de control.
+- Una pausa explícita, un cierre por obras o efectivo insuficiente para empezar detiene la simulación fuera de línea, para que no amanezcas con deudas infinitas.
+- Un resumen «Mientras no estabas» muestra los días completados, los clientes atendidos y el cambio real de caja.
 
-### A living city
-- A miniature sunset neighborhood with shops, apartments, gardens, a water promenade and a boulevard loop.
-- **Traffic:** six cars with proximity-based stereo engine audio and an occasional gentle horn.
-- Animal pedestrians and a **pocket park** where visitors rest on benches.
-- **Cosmetic weather:** golden hour → bright sun → light rain, with puddles and ripples.
-- Street lamps turn on as the sky darkens, and neon cornices glow.
-- A **digital street bulletin** showing the actual number of guests in the restaurant and real restaurant news.
-- Camera views for the restaurant, the whole neighborhood and individual districts, with zoom and four rotations.
+### Una ciudad viva
+- Un barrio miniature al atardecer con tiendas, apartamentos, jardines, paseo junto al agua y un bulevard circular.
+- **Tráfico:** seis coches con audio estéreo del motor según la cercanía y un claxon suave ocasional.
+- Peatones animales y un **parque de bolsillo** donde los visitantes descansan en bancos.
+- **Clima cosmético:** hora dorada → sol brillante → lluvia ligera, con charcos y ondas.
+- Las farolas se encienden al oscurecer y las cornisas de neón brillan.
+- Un **panel de noticias callejero** con el número real de clientes en el restaurante y noticias reales del local.
+- Vistas de cámara del restaurante, de todo el barrio y de cada zona, con zoom y cuatro rotaciones.
 
 ---
 
-## How to play
+## Cómo jugar
 
-1. **Make it yours:** open **Build → Interiors**, buy tables (each comes with two chairs), plants, lanterns or screens, and snap them onto the grid.
-2. **Set up your team and menu:** you need a prep counter for salads and a grill for burgers. Price near the suggested value to start.
-3. **Open the restaurant.** Your team takes it from there. Each day lasts about 2½ minutes at 1×, plus time to finish the remaining guests.
-4. **Read the receipt** from the business-updates card or the **Ledger**. Service keeps running while you read.
-5. **Reinvest:** to change furniture, staff or menu, use **Build → Close for renovation**. The restaurant stops taking guests, finishes the current ones, then stays closed until you reopen.
+1. **Hazlo tuyo:** abre **Construir → Interiores**, compra mesas (cada una con dos sillas), plantas, farolillos o biombos y colócalos en la cuadrícula.
+2. **Prepara tu equipo y tu carta:** necesitas una encimera para ensaladas y una parrilla para hamburguesas. Empieza con precios cercanos a los sugeridos.
+3. **Abre el restaurante.** Tu equipo se encarga. Cada día dura unos 2½ minutos a 1×, más el tiempo para terminar con los clientes que queden.
+4. **Lee el resumen** en la tarjeta de novedades o en el **Registro**. El servicio sigue funcionando mientras lo lees.
+5. **Reinvierte:** para cambiar muebles, personal o carta, usa **Construir → Cerrar por obras**. El restaurante deja de admitir clientes, termina los actuales y permanece cerrado hasta que lo vuelvas a abrir.
 
-### Controls
+### Controles
 
-| Action | Mouse / touch | Keyboard |
+| Acción | Ratón / táctil | Teclado |
 |---|---|---|
-| Place or move furniture | Tap a grid cell | Arrow keys |
-| Rotate placement | Rotate button | `R` |
-| Cancel / close panel | ✕ button | `Esc` |
-| Pause / resume service | Pause button | `Space` |
-| Camera | Zoom, rotate, reset and neighborhood buttons | — |
+| Colocar o mover muebles | Toca una casilla | Flechas |
+| Girar la colocación | Botón Girar | `R` |
+| Cancelar / cerrar panel | Botón ✕ | `Esc` |
+| Pausar / reanudar servicio | Botón Pausa | `Espacio` |
+| Cámara | Botones de zoom, giro, reinicio y barrio | — |
 
 ---
 
-## Quick start
+## Inicio rápido
 
-### Prerequisites
-- [Bun](https://bun.sh) 1.1 or newer (the project's package manager)
-- A browser with WebGL 2
+### Requisitos
+- [Bun](https://bun.sh) 1.1 o superior (gestor de paquetes del proyecto)
+- Un navegador con WebGL 2
 
-### Install and run
+### Instalar y ejecutar
 
 ```bash
 git clone <your-repo-url>
@@ -109,217 +109,219 @@ bun install
 bun run dev
 ```
 
-Then open http://localhost:8080.
+Abre luego http://localhost:8080.
 
-### Production build
+### Compilación de producción
 
 ```bash
-bun run build      # outputs to web-kitchen-rush/dist
-bun run preview    # serves the production build locally
+bun run build      # genera web-kitchen-rush/dist
+bun run preview    # sirve la compilación localmente
 ```
 
-The output is a static site, so it can be deployed to any static host (Netlify, Vercel, GitHub Pages, Cloudflare Pages, …). The app uses one catch-all route, so configure your host to serve `index.html` for unknown paths.
+La salida es un sitio estático, así que puede desplegarse en cualquier alojamiento estático (Netlify, Vercel, GitHub Pages, Cloudflare Pages, …). La app usa una única ruta comodín: configura el alojamiento para servir `index.html` en rutas desconocidas. En despliegue, el servidor gestiona el guardado por usuario y el inicio de sesión.
 
-No environment variables are required.
+No se requieren variables de entorno.
 
 ---
 
 ## Scripts
 
-Run these from `web-kitchen-rush/`:
+Ejecuta estos comandos desde `web-kitchen-rush/`:
 
-| Command | Description |
+| Comando | Descripción |
 |---|---|
-| `bun run dev` | Vite dev server on port 8080 |
-| `bun run build` | Production build |
-| `bun run preview` | Preview the production build |
+| `bun run dev` | Servidor de desarrollo Vite en el puerto 8080 |
+| `bun run build` | Compilación de producción |
+| `bun run preview` | Vista previa de la compilación |
 | `bun run lint` | ESLint |
-| `bun run test` | Unit tests, then browser tests |
-| `bun run test:watch` | Unit tests in watch mode |
-| `bun run test:browser` | Browser tests in watch mode |
-| `bun run test:browser:run` | Browser tests once |
-| `bunx tsc -p tsconfig.app.json --noEmit` | Type check |
+| `bun run test` | Pruebas unitarias y luego pruebas de navegador |
+| `bun run test:watch` | Pruebas unitarias en modo observación |
+| `bun run test:browser` | Pruebas de navegador en modo observación |
+| `bun run test:browser:run` | Pruebas de navegador una sola vez |
+| `bunx tsc -p tsconfig.app.json --noEmit` | Comprobación de tipos |
 
 ---
 
-## Project structure
+## Estructura del proyecto
 
 ```text
 web-kitchen-rush/
-├── public/                 # favicon, icon, robots.txt
-├── scripts/                # Playwright + WebGL end-to-end verifiers (verify-*.mjs) and scene inspectors
+├── public/                 # icono, favicon, robots.txt y recursos vendorizados
+├── scripts/                # verificadores end-to-end de Playwright + WebGL (verify-*.mjs) e inspectores de escena
 ├── src/
-│   ├── management/         # ★ The restaurant tycoon (current game)
-│   │   ├── engine.ts       # Deterministic simulation: economy, pathing jobs, days, offline replay, saves
-│   │   ├── types.ts        # Zod save schema, catalog, dishes, constants
-│   │   ├── layout.ts       # Grid placement rules, collision and A* pathfinding
-│   │   ├── ManagementGame.tsx  # Owner UI shell: header, dock, panels, dialogs
-│   │   ├── RestaurantScene.tsx # R3F scene: restaurant, agents, city
+│   ├── management/         # ★ El simulador de restaurantes (juego actual)
+│   │   ├── engine.ts       # Simulación determinista: economía, rutas, jornadas, replay y guardados
+│   │   ├── types.ts        # Esquema Zod del guardado, catálogo, platos y constantes
+│   │   ├── layout.ts       # Reglas de colocación, colisiones y pathfinding A*
+│   │   ├── ManagementGame.tsx  # Interfaz del propietario: cabecera, barra, paneles, diálogos
+│   │   ├── RestaurantScene.tsx # Escena R3F: restaurante, agentes, ciudad
 │   │   ├── Panels.tsx / InteriorsPanel.tsx / DailyReport.tsx / WeeklyRevenue.tsx
 │   │   ├── daily-challenges.ts, weekly-revenue.ts, capital-warning.ts, report.ts
 │   │   └── City*.tsx, weather.ts, traffic-audio.ts, bulletin.ts, park-motion.ts
-│   ├── scene/              # Procedural animal rigs, faces, food and station models
-│   ├── game/               # Legacy arcade cooking mode + shared assets/animation helpers
-│   ├── components/         # Shared UI (shadcn/ui in components/ui)
+│   ├── scene/              # Esqueletos, caras, comida y modelos de estaciones procedurales
+│   ├── game/               # Modo arcade antiguo + recursos compartidos y ayudas de animación
+│   ├── components/         # Interfaz compartida (shadcn/ui en components/ui)
 │   ├── hooks/              # useReducedMotion, useMobile
-│   ├── pages/Index.tsx     # Entry → ManagementGame
-│   └── test/               # Vitest unit (*.test.ts) and browser (*.browser.test.tsx) suites
+│   ├── pages/Index.tsx     # Entrada → ManagementGame
+│   └── test/               # Pruebas Vitest unitarias (*.test.ts) y de navegador (*.browser.test.tsx)
 ├── vitest.config.ts
 └── vitest.browser.config.ts
 ```
 
-> **About `src/game`:** Kitchen Rush started as a local co-op arcade cooking game and was later rebuilt into a management sim. The arcade source is kept because the procedural chefs, food models and animation systems are reused, but it is not mounted from the entry page.
+> **Sobre `src/game`:** Pesadilla en la Cocina empezó como un juego de cocina cooperativo local y después se reconstruyó como simulador de gestión. Se conserva el código arcade porque reutiliza los cocineros, modelos de comida y sistemas de animación procedurales, pero no se monta desde la página de entrada.
 
 ---
 
-## Architecture
+## Arquitectura
 
-### Simulation is the single source of truth
-`RestaurantEngine` (`src/management/engine.ts`) owns all game state and money. It advances in **fixed 0.1-second steps**, using a seeded RNG for guest arrivals, species and dish choices. Rendering never changes outcomes.
+### La simulación es la única fuente de verdad
+`RestaurantEngine` (`src/management/engine.ts`) posee todo el estado y el dinero. Avanza en **pasos fijos de 0,1 segundos**, con un generador aleatorio con semilla para llegadas, especies y platos. El renderizado nunca cambia los resultados.
 
 ```text
-requestAnimationFrame ──► engine.update(dt × speed) ──► fixed step(0.1s) × N
-                                                          │
+requestAnimationFrame ──► engine.update(dt × velocidad) ──► paso fijo(0,1 s) × N
+                                                           │
 React (useSyncExternalStore) ◄── notify() ◄───────────────┘
-R3F scene reads engine.state (positions, stages) every frame
+La escena R3F lee engine.state (posiciones, fases) en cada fotograma
 ```
 
-- **Determinism:** the same seed and inputs always produce the same days. The tests use this to prove that offline replay matches live play exactly.
-- **Offline catch-up:** `resume()` replays `(now - lastActiveAt) / 100ms` steps in chunks of 1,000, saves checkpoints and yields between chunks. It never credits income twice and can be cancelled by `reset()`.
-- **Persistence:** a versioned save under `localStorage["kitchen-rush-restaurant-v1"]` is validated with Zod on load. Older saves migrate safely. An unreadable save is never overwritten unless you choose to.
-- **Bounded history:** only the latest 20 daily receipts are kept. The weekly chart shows days that are no longer saved as "unavailable" instead of treating them as `$0`.
+- **Determinismo:** la misma semilla y las mismas entradas producen siempre las mismas jornadas. Las pruebas lo usan para demostrar que el replay fuera de línea coincide exactamente con el juego en directo.
+- **Recuperación fuera de línea:** `resume()` reproduce `(ahora - lastActiveAt) / 100 ms` pasos en bloques de 1.000, guarda puntos de control y cede turno entre bloques. Nunca abona ingresos dos veces y puede cancelarse con `reset()`.
+- **Persistencia:** un guardado versionado bajo `localStorage["kitchen-rush-restaurant-v1"]` (clave histórica, conservada por compatibilidad) se valida con Zod al cargar. Los guardados antiguos migran sin problemas. Un guardado ilegible nunca se sobrescribe salvo que tú lo elijas. En despliegue, el servidor guarda el estado por usuario y el cliente lo hidrata tras iniciar sesión.
+- **Historial limitado:** solo se conservan los últimos 20 resúmenes diarios. El gráfico semanal muestra los días que ya no están guardados como «no disponibles», no como `$0`.
 
-### UI
-- Derived views stay **pure and read-only**, for example `buildRevenueWeeks`, `getCapitalWarning` and `summarizeReport`, so they are easy to unit test.
-- Expensive projections are memoized against stable data such as receipt history, not against every simulation frame.
-- Tailwind with a small design-token palette: cream `#FFF2D7`, ink `#233D3B`, deep teal `#224F4A`, tomato `#DC533C`, gold `#F2B743`. Fonts: Fredoka (headings) and Nunito (UI).
+### Interfaz
+- Las vistas derivadas son **puras y de solo lectura**, por ejemplo `buildRevenueWeeks`, `getCapitalWarning` y `summarizeReport`, para que sean fáciles de probar.
+- Las proyecciones caras se memoízan con datos estables como el historial de resúmenes, no con cada fotograma de simulación.
+- Tailwind con una paleta reducida de tokens: crema `#FFF2D7`, tinta `#233D3B`, verde azulado profundo `#224F4A`, tomate `#DC533C`, dorado `#F2B743`. Tipografías: Fredoka (titulares) y Nunito (interfaz).
 
 ### 3D
-- React Three Fiber with an orthographic three-quarter camera that fits the editable grid on any screen size.
-- Animal characters are **procedural rigs**: named joints, two-bone IK and morph-target facial expressions. They do not use downloaded animation clips.
-- City scenery uses instanced meshes and fixed particle pools. Glow is local rather than full-screen bloom, which keeps it fast on low-end GPUs.
-- Ambient life (cars, walkers, weather) pauses with the game, the hidden tab, report screens and reduced-motion settings.
+- React Three Fiber con una cámara ortográfica de tres cuartos que encaja la cuadrícula editable en cualquier tamaño de pantalla.
+- Los animales son **esqueletos procedurales**: articulaciones con nombre, IK de dos huesos y expresiones faciales por morph targets. No descargan clips de animación.
+- La ciudad usa mallas instanciadas y pools de partículas fijos. El brillo es local en lugar de bloom de pantalla completa, para ir rápido en GPUs modestas.
+- La vida ambiental (coches, peatones, clima) se pausa con el juego, con la pestaña oculta, en las pantallas de informe y con las preferencias de movimiento reducido.
 
 ---
 
-## Game rules and economy
+## Reglas del juego y economía
 
-| Item | Value |
+| Concepto | Valor |
 |---|---|
-| Starting cash | $1,250 |
-| Day length | 150 s of service, plus time to finish remaining guests (up to 90 s) |
-| Rent | $30/day ($50 once expanded) |
-| Wages | Chef $34, server $26, +$12 per training level |
-| Hire | $150 (max 6 staff; at least 1 chef and 1 server) |
-| Training | $180 × current level (max level 3) |
-| Garden salad | $7 ingredients, fair price $24, 6 s to cook, needs a prep counter |
-| Sunset burger | $12 ingredients, fair price $38, 10 s to cook, needs a grill |
-| Furniture | Table $180 · Prep $240 · Grill $360 · Planter $65 · Screen $80 · Lantern $110 |
-| East terrace | $900, unlocks after 3 service days |
-| Recovery loan | $600 at 0% when cash < $200, repaid at $30 per day |
-| Opening reserve | Daily wages + rent + $30 for ingredients |
+| Efectivo inicial | $1.250 |
+| Duración del día | 150 s de servicio, más tiempo para terminar a los clientes restantes (hasta 90 s) |
+| Alquiler | $30/día ($50 tras ampliar) |
+| Nóminas | Cocinero $34, camarero $26, +$12 por nivel de formación |
+| Contratación | $150 (máx. 6 empleados; al menos 1 cocinero y 1 camarero) |
+| Formación | $180 × nivel actual (nivel máx. 3) |
+| Ensalada verde | $7 de ingredientes, precio justo $24, 6 s de cocción, necesita encimera |
+| Hamburguesa atardecer | $12 de ingredientes, precio justo $38, 10 s de cocción, necesita parrilla |
+| Muebles | Mesa $180 · Encimera $240 · Parrilla $360 · Jardinera $65 · Biombo $80 · Farolillo $110 |
+| Terraza este | $900, se desbloquea tras 3 jornadas de servicio |
+| Préstamo de recuperación | $600 al 0 % cuando el efectivo < $200, se devuelve a $30 por día |
+| Reserva de apertura | Nóminas diarias + alquiler + $30 para ingredientes |
 
-- **Net profit** = sales + tips − ingredients − wages − rent − loan repayment.
-- **Challenge bonuses**, milestone rewards, loans and furniture refunds add to cash but are **not** counted as revenue or profit.
-- Tips grow with atmosphere (comfort from decor) and shrink with wait time.
-- A guest's patience is 48 s + 0.18 × atmosphere.
+- **Beneficio neto** = ventas + propinas − ingredientes − nóminas − alquiler − devolución del préstamo.
+- Las **recompensas de desafío**, los hitos, los préstamos y las devoluciones por muebles suman efectivo pero **no** cuentan como ingresos ni beneficio.
+- Las propinas crecen con el ambiente (acogedor gracias a la decoración) y bajan con la espera.
+- La paciencia de un cliente es 48 s + 0,18 × ambiente.
 
 ---
 
-## Testing
+## Pruebas
 
-The project has two Vitest suites, run together with `bun run test`:
+El proyecto tiene dos suites de Vitest, que se ejecutan juntas con `bun run test`:
 
-- **Unit tests** (`src/test/*.test.ts`) cover:
-  - simulation and economy
-  - continuous days and an 8-hour offline replay
-  - save migration
-  - challenges, weekly revenue, capital warnings, pathfinding, weather, traffic audio and animation math
-- **Browser tests** (`src/test/*.browser.test.tsx`) run in real Chromium through Playwright. They cover:
-  - responsive layouts at 320, 390, 768 and 1280 px
-  - 44 px touch targets
-  - keyboard flows
-  - checks that panels never overlap
+- **Pruebas unitarias** (`src/test/*.test.ts`) cubren:
+  - simulación y economía
+  - jornadas continuas y un replay fuera de línea de 8 horas
+  - migración de guardados
+  - desafíos, ingresos semanales, avisos de capital, pathfinding, clima, audio de tráfico y matemáticas de animación
+- **Pruebas de navegador** (`src/test/*.browser.test.tsx`) se ejecutan en Chromium real mediante Playwright. Cubren:
+  - diseños adaptativos a 320, 390, 768 y 1280 px
+  - objetivos táctiles de 44 px
+  - flujos de teclado
+  - comprobaciones de que los paneles no se solapan
 
-  The 3D scene is mocked so these tests stay deterministic.
+  La escena 3D se simula para que estas pruebas sigan siendo deterministas.
 
-First-time browser setup:
+Configuración inicial del navegador:
 
 ```bash
 bunx playwright install chromium
 ```
 
-### WebGL end-to-end verifiers (optional)
-`scripts/verify-*.mjs` start Vite on port 5173 and drive the **real WebGL scene** with SwiftShader. They do things like placing furniture by raycast, simulating real service days and taking screenshots. Run them one at a time:
+### Verificadores WebGL end-to-end (opcionales)
+`scripts/verify-*.mjs` inician Vite en el puerto 5173 y manejan la **escena WebGL real** con SwiftShader. Hacen cosas como colocar muebles por raycast, simular jornadas reales y tomar capturas. Execútalos uno a uno:
 
 ```bash
-node scripts/verify-ledger.mjs            # desktop
-node scripts/verify-ledger.mjs mobile     # 390×844 touch
+node scripts/verify-ledger.mjs            # escritorio
+node scripts/verify-ledger.mjs mobile     # 390×844 táctil
 node scripts/verify-capital-warning.mjs no-shots
 ```
 
-When a verifier finishes, an `error: "vite" exited with code 143` line is expected cleanup.
+Cuando un verificador termina, es esperable una línea `error: "vite" exited with code 143` de limpieza.
 
 ---
 
-## Accessibility
+## Accesibilidad
 
-- All controls are at least 44×44 px, with visible gold focus rings.
-- Placement, camera, pause and native select controls work from the keyboard.
-- `prefers-reduced-motion` is respected live: no bounce, particles or rain, static expressions and steady lights.
-- Semantic regions, labelled meters and accessible chart descriptions.
-- Color is never the only signal: satisfaction meters also show faces, and warnings use icons and text.
-
----
-
-## Assets
-
-- **Characters, furniture, the city, weather and lighting** are procedural and authored in this repository.
-- **Some 3D models and audio were AI-generated** and are currently loaded from remote URLs listed in:
-  - `src/game/assets.ts`: bulletin kiosk, park bench, knife, burger, salad, tomato, lettuce, grill, music and sound effects
-  - `src/management/CityLife.tsx`: city car
-
-  These URLs are hosted by the original project. **If you fork this project for long-term use, download those files into `public/` and update the URLs**, so your build doesn't depend on someone else's hosting.
-- Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Nunito](https://fonts.google.com/specimen/Nunito) via `@fontsource` (SIL Open Font License).
-- Icons: [Lucide](https://lucide.dev) (ISC).
+- Todos los controles miden al menos 44×44 px, con anillos de foco dorados visibles.
+- La colocación, la cámara, la pausa y los selectores nativos funcionan con teclado.
+- `prefers-reduced-motion` se respeta en directo: sin rebotes, partículas ni lluvia; expresiones estáticas y luces estables.
+- Regiones semánticas, medidores etiquetados y descripciones accesibles de los gráficos.
+- El color nunca es la única señal: los medidores de satisfacción también muestran caras y los avisos usan iconos y texto.
 
 ---
 
-## Contributing
+## Recursos
 
-Contributions are welcome.
+- **Personajes, muebles, ciudad, clima e iluminación** son procedurales y están creados en este repositorio.
+- **Algunos modelos 3D y audios generados con IA** están incluidos localmente en `public/assets` y se cargan con `import.meta.env.BASE_URL`, de modo que funcionan bajo la ruta base `/pesadilla/`:
+  - `src/game/assets.ts`: quiosco de noticias, banco del parque, cuchillo, hamburguesa, ensalada, tomate, lechuga, parrilla, música y efectos de sonido
+  - `src/management/CityLife.tsx`: coche de la ciudad
+- Tipografías: [Fredoka](https://fonts.google.com/specimen/Fredoka) y [Nunito](https://fonts.google.com/specimen/Nunito) vía `@fontsource` (SIL Open Font License).
+- Iconos: [Lucide](https://lucide.dev) (ISC).
 
-1. Fork the repository and create a feature branch.
-2. Keep the simulation as the source of truth. UI and rendering must not change game state or money except through engine methods.
-3. Never display numbers the simulation didn't produce.
-4. Add or update tests close to your change, then make sure these pass:
+---
+
+## Contribuir
+
+Las contribuciones son bienvenidas.
+
+1. Haz un fork y crea una rama de características.
+2. Mantén la simulación como fuente de verdad. La interfaz y el renderizado no deben cambiar el estado ni el dinero salvo mediante métodos del motor.
+3. Nunca muestres cifras que la simulación no haya producido.
+4. Añade o actualiza pruebas cerca de tu cambio y comprueba que pasan estos comandos:
    ```bash
    bun run lint
    bunx tsc -p tsconfig.app.json --noEmit
    bun run test
    bun run build
    ```
-5. Check the layout at phone (≈390 px) and desktop widths, with and without reduced motion.
-6. Open a pull request describing the change and how you tested it. Add screenshots for UI changes.
+5. Revisa la distribución en móvil (≈390 px) y escritorio, con y sin movimiento reducido.
+6. Abre un pull request describiendo el cambio y cómo lo has probado. Añade capturas para cambios de interfaz.
 
-**Conventions:** TypeScript with explicit types, Tailwind for styling, shadcn/ui primitives, lucide icons and Bun only (no npm/yarn lockfiles). The project does not use React Compiler, so use `memo`, `useMemo` and `useCallback` deliberately.
-
----
-
-## Roadmap ideas
-
-- More dishes, stations and furniture themes
-- Staff traits and morale
-- Cloud save and export/import of save files
-- Seasonal city events derived from real gameplay
-- Localization
+**Convenciones:** TypeScript con tipos explícitos, Tailwind para estilos, primitivas shadcn/ui, iconos Lucide y solo Bun (sin lockfiles de npm/yarn). El proyecto no usa React Compiler, así que usa `memo`, `useMemo` y `useCallback` de forma deliberada.
 
 ---
 
-## License
+## Ideas para el futuro
 
-No license has been chosen yet. Add a `LICENSE` file before publishing. [MIT](https://choosealicense.com/licenses/mit/) is a common choice for open-source games. Note that the third-party fonts and icons keep their own licenses (see [Assets](#assets)).
+- Más platos, estaciones y temas de muebles
+- Rasgos y moral del personal
+- Exportación e importación de guardados
+- Eventos de ciudad por temporadas derivados del juego real
+- Localización a otros idiomas
 
 ---
 
-<p align="center">Made with love, one table at a time.</p>
+## Créditos
+
+Basado en [rork-restaurant-tycoon](https://github.com/alexngdev99/rork-restaurant-tycoon), de `alexngdev99`. Algunos modelos 3D y audios se generaron con Rork y se guardan en este repositorio. Consulta [`pesadilla/CREDITOS.md`](pesadilla/CREDITOS.md) para la atribución completa.
+
+## Licencia
+
+MIT. Consulta [`LICENSE`](LICENSE). El repositorio original no tiene `LICENSE`; se mantiene explícitamente la atribución. Las tipografías e iconos de terceros conservan sus propias licencias (consulta [Recursos](#recursos)).
+
+---
+
+<p align="center">Hecho con cariño, una mesa a la vez.</p>

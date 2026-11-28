@@ -36,7 +36,7 @@ export class TrafficAudio {
     this.loading = true;
     const decode = async (url: string): Promise<AudioBuffer> => {
       const response = await fetch(url, { signal: this.abort.signal });
-      if (!response.ok) throw new Error('Audio unavailable');
+      if (!response.ok) throw new Error('Audio no disponible');
       const decoded = await context.decodeAudioData(await response.arrayBuffer());
       // Downmix before stereo panning and bound peaks across differently mastered clips.
       const mono = context.createBuffer(1, decoded.length, decoded.sampleRate), data = mono.getChannelData(0);
@@ -57,7 +57,7 @@ export class TrafficAudio {
     if (results[1].status === 'fulfilled') this.horn = results[1].value;
     if (results.some(result => result.status === 'rejected')) {
       this.retryAt = performance.now() + 10000;
-      console.warn('City traffic audio unavailable; a later interaction will retry.');
+      console.warn('Audio del tráfico no disponible; se reintentará con una interacción posterior.');
     }
   }
   /** Called by engine/visibility/accessibility subscriptions even when RAF is stopped. */
@@ -113,7 +113,7 @@ export class TrafficAudio {
     if (this.hornVoice && this.hornCar >= 0) this.hornVoice.pan.pan.setTargetAtTime(this.mix.voices[this.hornCar].pan, now, .05);
   }
   /** Local diagnostics, computed only on request, not in the render loop. */
-  inspect() { return { unlocked: Boolean(this.context), context: this.context?.state, ready: Boolean(this.engine && this.horn), active: this.active, engines: this.engines.length, horns: this.hornsPlayed, hornActive: Boolean(this.hornVoice), voices: this.mix.voices.map(voice => ({ ...voice })) }; }
+  inspect() { return { desbloqueado: Boolean(this.context), context: this.context?.state, ready: Boolean(this.engine && this.horn), active: this.active, engines: this.engines.length, horns: this.hornsPlayed, hornActive: Boolean(this.hornVoice), voices: this.mix.voices.map(voice => ({ ...voice })) }; }
   dispose(): void {
     this.disposed = true; this.abort.abort(); this.reset();
     window.removeEventListener('pointerdown', this.unlock); window.removeEventListener('keydown', this.unlock);

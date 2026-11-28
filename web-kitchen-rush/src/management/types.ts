@@ -22,9 +22,9 @@ export type Totals = Validated<z.infer<typeof totalsSchema>>;
 const challengeSchema = z.object({
   day: z.number().int().positive(), kind: z.enum(['special', 'salad', 'burger', 'served', 'quick', 'revenue', 'tips']),
   target: z.number().int().positive().max(1000), progress: z.number().int().nonnegative().max(1000), reward: z.number().int().positive().max(200), rewarded: z.boolean(),
-}).refine(c => c.progress <= c.target && c.rewarded === (c.progress === c.target), 'Invalid challenge progress');
+}).refine(c => c.progress <= c.target && c.rewarded === (c.progress === c.target), 'Progreso de desafío no válido');
 export type DailyChallenge = Validated<z.infer<typeof challengeSchema>>;
-const challengesSchema = z.array(challengeSchema).max(3).default([]).refine(items => new Set(items.map(c => c.kind)).size === items.length, 'Duplicate challenges');
+const challengesSchema = z.array(challengeSchema).max(3).default([]).refine(items => new Set(items.map(c => c.kind)).size === items.length, 'Desafíos duplicados');
 const reportSchema = totalsSchema.extend({ challenges: challengesSchema, day: z.number().int().positive(), wages: z.number().nonnegative(), rent: z.number().nonnegative(), debtPayment: z.number().nonnegative(), profit: z.number().finite(), rating: z.number().min(1).max(5) });
 export type Report = Validated<z.infer<typeof reportSchema>>;
 /** Validated versioned save. Arcade records live under a different key. */
@@ -38,18 +38,18 @@ export const restaurantSchema = z.object({
   totals: totalsSchema, history: z.array(reportSchema).max(20), lifetimeServed: z.number().int().nonnegative(), claimed: z.array(z.string()).max(10), music: z.boolean(), welcomed: z.boolean(),
 });
 export type RestaurantState = Validated<z.infer<typeof restaurantSchema>>;
-export type CatalogItem = { name: string; description: string; price: number; size: number; category: 'Dining' | 'Kitchen' | 'Atmosphere'; comfort: number };
+export type CatalogItem = { name: string; description: string; price: number; size: number; category: 'Comedor' | 'Cocina' | 'Ambiente'; comfort: number };
 export const CATALOG: Record<FurnitureKind, CatalogItem> = {
-  table: { name: 'Bistro table', description: 'Two seats. A little room for good company.', price: 180, size: 2, category: 'Dining', comfort: 0 },
-  prep: { name: 'Prep counter', description: 'One chef can prepare garden salads here.', price: 240, size: 1, category: 'Kitchen', comfort: 0 },
-  grill: { name: 'Charcoal grill', description: 'One chef can cook our signature burgers.', price: 360, size: 1, category: 'Kitchen', comfort: 0 },
-  plant: { name: 'Olive planter', description: '+6 atmosphere. Happier guests leave better tips.', price: 65, size: 1, category: 'Atmosphere', comfort: 6 },
-  divider: { name: 'Garden screen', description: '+4 atmosphere. Shape a cozy dining nook.', price: 80, size: 1, category: 'Atmosphere', comfort: 4 },
-  lamp: { name: 'Warm lantern', description: '+8 atmosphere. A little golden-hour magic.', price: 110, size: 1, category: 'Atmosphere', comfort: 8 },
+  table: { name: 'Mesa bistró', description: 'Dos sillas. Un rincón para buena compañía.', price: 180, size: 2, category: 'Comedor', comfort: 0 },
+  prep: { name: 'Encimera de preparación', description: 'Un cocinero puede preparar ensaladas de huerta aquí.', price: 240, size: 1, category: 'Cocina', comfort: 0 },
+  grill: { name: 'Parrilla de carbón', description: 'Un cocinero puede hacer nuestras hamburguesas estrella.', price: 360, size: 1, category: 'Cocina', comfort: 0 },
+  plant: { name: 'Macetero de olivo', description: '+6 de ambiente. Los clientes contentos dejan mejores propinas.', price: 65, size: 1, category: 'Ambiente', comfort: 6 },
+  divider: { name: 'Biombo de jardín', description: '+4 de ambiente. Crea un rincón acogedor.', price: 80, size: 1, category: 'Ambiente', comfort: 4 },
+  lamp: { name: 'Farolillo cálido', description: '+8 de ambiente. Un poco de magia de hora dorada.', price: 110, size: 1, category: 'Ambiente', comfort: 8 },
 };
 export const DISHES: Record<Dish, { name: string; cost: number; fair: number; seconds: number; station: FurnitureKind; description: string }> = {
-  salad: { name: 'Garden salad', cost: 7, fair: 24, seconds: 6, station: 'prep', description: 'Crisp greens, ripe tomatoes, rooftop sunshine.' },
-  burger: { name: 'Sunset burger', cost: 12, fair: 38, seconds: 10, station: 'grill', description: 'Charcoal-grilled, stacked high, made with love.' },
+  salad: { name: 'Ensalada de huerta', cost: 7, fair: 24, seconds: 6, station: 'prep', description: 'Hojas crujientes, tomates maduros y sol de azotea.' },
+  burger: { name: 'Hamburguesa atardecer', cost: 12, fair: 38, seconds: 10, station: 'grill', description: 'A la parrilla de carbón, bien alta y hecha con cariño.' },
 };
 export const DAY_LENGTH = 150;
 export const SAVE_KEY = 'kitchen-rush-restaurant-v1';
@@ -65,15 +65,15 @@ export const guestPatienceSeconds = (state: RestaurantState): number => 48 + com
 export const capacity = (state: RestaurantState): number => state.furniture.filter(item => item.kind === 'table').length * 2;
 /** A playable starter business, with no fabricated revenue or customers served. */
 export function createRestaurant(): RestaurantState {
-  return { version: 1, name: 'Little Rooftop', day: 1, cash: 1250, reputation: 3.5, debt: 0, expanded: false,
+  return { version: 1, name: 'Pequeña azotea', day: 1, cash: 1250, reputation: 3.5, debt: 0, expanded: false,
     furniture: [
       { id: 1, kind: 'prep', x: 1, z: 1, rotation: 0 }, { id: 2, kind: 'grill', x: 3, z: 1, rotation: 0 },
       { id: 3, kind: 'table', x: 1, z: 4, rotation: 0 }, { id: 4, kind: 'table', x: 5, z: 4, rotation: 0 }, { id: 5, kind: 'table', x: 7, z: 1, rotation: 0 },
       { id: 6, kind: 'plant', x: 0, z: 0, rotation: 0 }, { id: 7, kind: 'plant', x: 9, z: 7, rotation: 0 }, { id: 8, kind: 'lamp', x: 9, z: 0, rotation: 0 },
     ],
     staff: [
-      { id: 10, name: 'Basil', role: 'chef', level: 1, x: 1, z: 2, yaw: Math.PI, route: [], task: 'idle', guestId: null, stationId: null, timer: 0 },
-      { id: 11, name: 'Pip', role: 'server', level: 1, x: 4, z: 7, yaw: 0, route: [], task: 'idle', guestId: null, stationId: null, timer: 0 },
+      { id: 10, name: 'Basilio', role: 'chef', level: 1, x: 1, z: 2, yaw: Math.PI, route: [], task: 'idle', guestId: null, stationId: null, timer: 0 },
+      { id: 11, name: 'Pipo', role: 'server', level: 1, x: 4, z: 7, yaw: 0, route: [], task: 'idle', guestId: null, stationId: null, timer: 0 },
     ], guests: [], dirty: [], menu: { salad: { enabled: true, price: 24 }, burger: { enabled: true, price: 38 } },
     lastActiveAt: 0, isPaused: false, renovation: false, dailyChallenges: [], lifetimeChallengeBonus: 0,
     phase: 'planning', elapsed: 0, nextArrival: 1, clock: 0, nextId: 20, seed: 91273, totals: freshTotals(), history: [], lifetimeServed: 0, claimed: [], music: false, welcomed: false,

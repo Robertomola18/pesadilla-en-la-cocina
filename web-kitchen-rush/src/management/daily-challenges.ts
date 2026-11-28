@@ -50,19 +50,19 @@ export function advanceDailyChallenges(challenges: DailyChallenge[], guest: Pick
 export const challengeBonus = (challenges: readonly DailyChallenge[]): number => challenges.reduce((sum, c) => sum + (c.rewarded ? c.reward : 0), 0);
 
 export const challengeTitles: Record<DailyChallenge['kind'], string> = {
-  special: 'Star treatment', salad: 'Garden favorites', burger: 'Off the grill', served: 'A full house', quick: 'Hot off the pass', revenue: 'Ring it up', tips: 'A little extra love',
+  special: 'Trato de estrella', salad: 'Favoritos de la huerta', burger: 'Directo de la parrilla', served: 'Local lleno', quick: 'Recién salido de cocina', revenue: 'Súmalo a la caja', tips: 'Un extra de cariño',
 };
 
 /** Human-readable objective shared by the board, receipt and accessibility labels. */
 export function challengeObjective(challenge: DailyChallenge): string {
   const n = challenge.target;
   switch (challenge.kind) {
-    case 'special': return `Serve ${n} star guests`;
-    case 'salad': return `Sell ${n} garden salads`;
-    case 'burger': return `Sell ${n} sunset burgers`;
-    case 'served': return `Serve ${n} guests`;
-    case 'quick': return `Serve ${n} meals within 25s of seating`;
-    case 'revenue': return `Earn $${n} in sales + tips`;
-    case 'tips': return `Earn $${n} in tips`;
+    case 'special': return `Sirve a ${n} clientes estrella`;
+    case 'salad': return `Vende ${n} ensaladas de huerta`;
+    case 'burger': return `Vende ${n} hamburguesas atardecer`;
+    case 'served': return `Sirve a ${n} clientes`;
+    case 'quick': return `Sirve ${n} comidas en menos de 25 s desde que se sientan`;
+    case 'revenue': return `Ingresa $${n} en ventas + propinas`;
+    case 'tips': return `Ingresa $${n} en propinas`;
   }
 }

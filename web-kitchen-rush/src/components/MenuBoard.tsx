@@ -21,14 +21,14 @@ export function MenuBoard({ orders, practice }: { orders: Order[]; practice: boo
   }, []);
 
   return <Collapsible asChild open={open} onOpenChange={setOpen}>
-    <aside aria-label="Kitchen menu" className={cn('paper pointer-events-auto absolute right-4 top-[132px] z-10 max-w-[calc(100%-32px)] sm:right-6 xl:top-[84px]', open ? 'w-64' : 'w-auto')}>
+    <aside aria-label="Carta de cocina" className={cn('paper pointer-events-auto absolute right-4 top-[132px] z-10 max-w-[calc(100%-32px)] sm:right-6 xl:top-[84px]', open ? 'w-64' : 'w-auto')}>
       <CollapsibleTrigger asChild>
-        <button aria-label={open ? 'Hide kitchen menu' : 'Show kitchen menu'} className="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-gold/15" onClick={event => { if (event.detail > 0) event.currentTarget.blur(); }} onKeyDown={event => {
-          if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
+        <button aria-label={open ? 'Ocultar carta de cocina' : 'Mostrar carta de cocina'} className="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-gold/15" onClick={event => { if (event.detail > 0) event.currentTarget.blur(); }} onKeyDown={event => {
+          if (event.code === 'Espacio' || event.code === 'Entrar') event.stopPropagation();
           else if (/^(Key[WASDEFKLJ]|Arrow(Up|Down|Left|Right))$/.test(event.code)) event.currentTarget.blur();
-        }} onKeyUp={event => { if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation(); }}>
+        }} onKeyUp={event => { if (event.code === 'Espacio' || event.code === 'Entrar') event.stopPropagation(); }}>
           <BookOpen aria-hidden="true" className="size-5 shrink-0 text-teal" />
-          <span className="flex-1 font-display text-lg">{open ? 'Kitchen menu' : 'Menu'}</span>
+          <span className="flex-1 font-display text-lg">{open ? 'Carta de cocina' : 'Carta'}</span>
           {open ? <ChevronUp aria-hidden="true" className="size-4" /> : <ChevronDown aria-hidden="true" className="size-4" />}
         </button>
       </CollapsibleTrigger>
@@ -37,7 +37,7 @@ export function MenuBoard({ orders, practice }: { orders: Order[]; practice: boo
         <div className="divide-y divide-dashed divide-ink/20 px-3">
           {MENU_RECIPES.map(recipe => <MenuDish key={recipe} recipe={recipe} count={orders.filter(order => order.recipe === recipe).length} />)}
         </div>
-        <p className="flex items-start gap-2 rounded-b-xl bg-teal px-3 py-2.5 text-[11px] font-bold leading-snug text-paper"><Utensils aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />{practice ? 'Practice any dish. Serve at the right hatch.' : 'Match a ticket. Plate it. Serve at the right hatch.'}</p>
+        <p className="flex items-start gap-2 rounded-b-xl bg-teal px-3 py-2.5 text-[11px] font-bold leading-snug text-paper"><Utensils aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />{practice ? 'Practica cualquier plato. Sirve en la ventanilla correcta.' : 'Empareja un ticket. Emplátalo. Sirve en la ventanilla correcta.'}</p>
       </CollapsibleContent>
     </aside>
   </Collapsible>;
@@ -45,7 +45,7 @@ export function MenuBoard({ orders, practice }: { orders: Order[]; practice: boo
 
 const MenuDish = memo(function MenuDish({ recipe, count }: { recipe: Recipe; count: number }) {
   const dish = RECIPES[recipe];
-  const preparation = [dish.parts.some(part => part.endsWith(':chopped')) && 'Chop', dish.parts.some(part => part.endsWith(':cooked')) && 'grill'].filter(Boolean).join(' + ');
+  const preparation = [dish.parts.some(part => part.endsWith(':chopped')) && 'Cortar', dish.parts.some(part => part.endsWith(':cooked')) && 'grill'].filter(Boolean).join(' + ');
   return <article aria-label={dish.name} className="py-3">
     <div className="flex items-center gap-2">
       <DishArt recipe={recipe} className="h-10 w-12 shrink-0" />
@@ -53,8 +53,8 @@ const MenuDish = memo(function MenuDish({ recipe, count }: { recipe: Recipe; cou
     </div>
     <div className="mt-1.5 flex items-center justify-between gap-2">
       <RecipeIngredients recipe={recipe} compact className="justify-start [&_svg]:size-6" />
-      <span aria-label={`${count} ${count === 1 ? 'order' : 'orders'} waiting for ${dish.name}`} className={cn('shrink-0 rounded-md px-2 py-1 text-[10px] font-extrabold tabular-nums', count > 0 ? 'bg-gold/70 text-ink' : 'bg-ink/5 text-ink/60')}>{count > 0 ? `${count} ordered` : 'No orders'}</span>
+      <span aria-label={`${count} ${count === 1 ? 'order' : 'orders'} waiting for ${dish.name}`} className={cn('shrink-0 rounded-md px-2 py-1 text-[10px] font-extrabold tabular-nums', count > 0 ? 'bg-gold/70 text-ink' : 'bg-ink/5 text-ink/60')}>{count > 0 ? `${count} ordered` : 'Sin pedidos'}</span>
     </div>
-    <p className="mt-2 flex items-center gap-1 text-[11px] font-extrabold text-teal">{preparation}<ArrowRight aria-hidden="true" className="size-3 shrink-0" />Plate<ArrowRight aria-hidden="true" className="size-3 shrink-0" />Serve</p>
+    <p className="mt-2 flex items-center gap-1 text-[11px] font-extrabold text-teal">{preparation}<ArrowRight aria-hidden="true" className="size-3 shrink-0" />Emplatar<ArrowRight aria-hidden="true" className="size-3 shrink-0" />Servir</p>
   </article>;
 });

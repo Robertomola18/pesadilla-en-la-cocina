@@ -25,7 +25,7 @@ function tick(seconds: number, inputs: PlayerInput[] = [work], step = .02): Chef
   return [...seen.values()];
 }
 
-describe('board contact beats', () => {
+describe('tablero contacto latidos', () => {
   it.each([.01, .02, 1 / 30, .05])('creates exactly six cuts and sounds in 1.8s at %ss steps', step => {
     const board = prepare(); const sound = vi.fn(); game.onSound = sound;
     const events = tick(CHOP_SECONDS, [work], step);
@@ -37,14 +37,14 @@ describe('board contact beats', () => {
     sound.mockClear(); tick(1); expect(sound).not.toHaveBeenCalled();
   });
 
-  it('does not emit sound or slices until the first knife contact', () => {
+  it('no emite sonido ni segmentos hasta el primer contacto del cuchillo', () => {
     const board = prepare(); const sound = vi.fn(); game.onSound = sound;
     tick(.28); expect(completedCuts(board.progress)).toBe(0); expect(sound).not.toHaveBeenCalled();
     tick(.02); expect(completedCuts(board.progress)).toBe(1); expect(sound).toHaveBeenCalledOnce();
     expect(latestChop(game.actionEffects, board)?.cutIndex).toBe(1);
   });
 
-  it('preserves partial work while released, away, or paused; resumes without replaying cuts', () => {
+  it('preserva partial trabajo mientras liberado, fuera, o en pausa; reanuda sin reproduciendo cortes', () => {
     const board = prepare(); tick(.74); const progress = board.progress;
     tick(.5, []); expect(board.progress).toBe(progress); expect(game.state.chefs[0].working).toBe(false);
     game.state.chefs[0].z = board.z + 4; tick(.5); expect(board.progress).toBe(progress);
@@ -55,7 +55,7 @@ describe('board contact beats', () => {
     expect(isVegetable(board.item) && board.item.state).toBe('chopped');
   });
 
-  it('retains additive co-op speed on one board but never duplicates contact indices', () => {
+  it('conserva aditivo cooperativo velocidad en uno tablero pero nunca duplica contacto índices', () => {
     game.select(0, 'coop'); game.start(true); const board = prepare();
     Object.assign(game.state.chefs[1], { x: board.x, z: board.z - 1.25, facing: 0 });
     const sound = vi.fn(); game.onSound = sound;
@@ -64,7 +64,7 @@ describe('board contact beats', () => {
     expect(sound).toHaveBeenCalledTimes(6); expect(isVegetable(board.item) && board.item.state).toBe('chopped');
   });
 
-  it('emits independent beats at two boards, never throttled by washing or the other chef', () => {
+  it('emite independiente latidos en dos tablas, nunca limitado por lavado o el otro cocinero', () => {
     game.select(0, 'coop'); game.start(true);
     const boards = game.state.stations.filter(s => s.kind === 'board'); expect(boards.length).toBeGreaterThan(1);
     prepare(0, boards[0]); prepare(1, boards[1], 'lettuce');
@@ -79,14 +79,14 @@ describe('board contact beats', () => {
     expect(tick(2)).toHaveLength(0); expect(board.progress).toBe(0);
   });
 
-  it('ignores full hands, fire, and inactive solo chef', () => {
+  it('ignora completo manos, fuego, y inactivo individual cocinero', () => {
     const board = prepare(); game.state.chefs[0].held = { kind: 'bun', state: 'raw' };
     expect(tick(2)).toHaveLength(0); game.state.chefs[0].held = null; board.fire = 1;
     expect(tick(2)).toHaveLength(0); board.fire = 0; prepare(1, board);
     expect(tick(2, [idle, work])).toHaveLength(0);
   });
 
-  it('does not reuse an old impact for a replacement of the same kind', () => {
+  it('hace ningún reutiliza un antiguo impacto para un reemplazo de el mismo tipo', () => {
     const board = prepare(); tick(.3); expect(latestChop(game.actionEffects, board)).toBeDefined();
     game.interact(game.state.chefs[0], board); expect(board.progress).toBe(0);
     expect(latestChop(game.actionEffects, board)).toBeUndefined();
@@ -96,7 +96,7 @@ describe('board contact beats', () => {
     expect(fresh[fresh.length - 1]?.cutIndex).toBe(1);
   });
 
-  it('preserves prepared ingredients through pickup, counters, and plate assembly', () => {
+  it('preserva preparado ingredientes mediante recogida, contadores, y plato montaje', () => {
     const board = prepare(); tick(1.8); const chef = game.state.chefs[0]; game.interact(chef, board);
     expect(chef.held).toEqual({ kind: 'tomato', state: 'chopped' });
     const counter = game.state.stations.find(s => s.kind === 'counter')!; game.interact(chef, counter);
@@ -105,7 +105,7 @@ describe('board contact beats', () => {
     expect(chef.held).toEqual({ kind: 'plate', parts: ['tomato:chopped'] });
   });
 
-  it('clears contacts on restart, navigation, selection and finish; honors mute', () => {
+  it('limpia contactos en reinicio, navegación, selección y terminar; respeta silenciar', () => {
     prepare(); tick(.3); game.start(); expect(game.actionEffects).toHaveLength(0);
     prepare(); tick(.3); game.setPhase('menu'); expect(game.actionEffects).toHaveLength(0);
     game.start(); prepare(); tick(.3); game.select(0, 'coop'); expect(game.actionEffects).toHaveLength(0);
@@ -115,8 +115,8 @@ describe('board contact beats', () => {
   });
 });
 
-describe('bounded cut animation', () => {
-  it('raises before the downstroke and lands on contact', () => {
+describe('limitado corte animación', () => {
+  it('aumenta antes el golpe hacia abajo y aterriza en contacto', () => {
     expect(knifeLift(.1)).toBeGreaterThan(.3); expect(knifeLift(.1)).toBeLessThanOrEqual(.36); expect(knifeLift(1 / 6 - .001)).toBeLessThan(.01);
     expect(knifeLift(1 / 6)).toBe(0);
     expect(completedCuts(1 / 6 - 1e-12)).toBe(1);
@@ -124,7 +124,7 @@ describe('bounded cut animation', () => {
     expect(sliceSettle(.1, true)).toEqual({ travel: 1, hop: 0 });
     expect(sliceSettle(.3, false)).toEqual({ travel: 1, hop: 0 });
   });
-  it('samples seven low vegetable flecks with no wash celebration and freezes exactly on pause', () => {
+  it('muestras siete bajo verdura motas con ningún lavar celebración y congela exactamente en pausa', () => {
     const board = prepare(); tick(.3); const effect = latestChop(game.actionEffects, board)!;
     tick(.1, []); const particles = Array.from({ length: 16 }, (_, i) => sampleActionParticle(effect, i, game.state.elapsed));
     expect(particles.filter(Boolean)).toHaveLength(7);

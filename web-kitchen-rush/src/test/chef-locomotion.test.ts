@@ -14,7 +14,7 @@ function travel(seconds = .4, yaw = 0, speed = CHEF_WALK_SPEED): ChefLocomotion 
 }
 const angle = (a: number, b: number): number => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
-describe('visual turning', () => {
+describe('visual girando', () => {
   it.each([Math.PI / 2, -Math.PI / 2, Math.PI])('eases into a %f turn and settles quickly without overshooting', yaw => {
     const motion = createChefLocomotion();
     let previous = 0;
@@ -28,13 +28,13 @@ describe('visual turning', () => {
     }
     expect(Math.abs(angle(yaw, motion.yaw))).toBeLessThan(.04);
   });
-  it('takes the short arc across the -PI/+PI seam', () => {
+  it('toma el corto arco entre el -pi/+pi costura', () => {
     const motion = createChefLocomotion(0, 0, Math.PI - .02);
     step(motion, .05, -Math.PI + .02);
     expect(motion.yaw).toBeGreaterThan(Math.PI - .02);
     expect(motion.yaw).toBeLessThan(Math.PI + .02);
   });
-  it('retains a deterministic turn side at noisy exact 180-degree reversals', () => {
+  it('conserva un determinista giro lado en ruidoso exacto 180-grado inversiones', () => {
     const a = createChefLocomotion(), b = createChefLocomotion();
     step(a, .01, Math.PI - 1e-10); step(b, .01, -Math.PI + 1e-10);
     expect(a.yaw).toBeCloseTo(b.yaw, 8);
@@ -42,7 +42,7 @@ describe('visual turning', () => {
     const left = createChefLocomotion(); left.turnSign = -1;
     step(left, .01, Math.PI); expect(left.angularVelocity).toBeLessThan(0);
   });
-  it('keeps angular velocity continuous on rapid target changes, with bounded lean/head lead', () => {
+  it('mantiene angular velocidad continuo en rápido objetivo cambios, con limitado inclina/cabeza adelantar', () => {
     const motion = travel();
     for (const yaw of [Math.PI / 2, -Math.PI / 2, Math.PI, 0, -Math.PI, .3]) {
       for (let i = 0; i < 8; i++) {
@@ -66,8 +66,8 @@ describe('visual turning', () => {
   });
 });
 
-describe('continuous stride', () => {
-  it('preserves phase and momentum when direction reverses instead of cancelling velocity vectors', () => {
+describe('continuo zancada', () => {
+  it('preserva fase y inercia cuando dirección invierte en cambio de cancelar velocidad vectores', () => {
     const motion = travel(), before = { ...motion };
     step(motion, 1 / 60, Math.PI);
     expect(motion.gaitPhase).toBeGreaterThan(before.gaitPhase);
@@ -76,7 +76,7 @@ describe('continuous stride', () => {
     expect(motion.stride).toBeLessThan(before.stride);
     expect(Math.abs(motion.gait - before.gait)).toBeLessThan(.28);
   });
-  it('walk/dash/walk changes frequency without jumping the existing phase even late in a shift', () => {
+  it('caminar/arrancada/caminar cambios frecuencia sin saltar el existentes fase incluso tarde en un turno', () => {
     const motion = travel(); motion.time = 150;
     let before = { ...motion };
     step(motion, 1 / 120, 0, CHEF_DASH_SPEED);
@@ -87,7 +87,7 @@ describe('continuous stride', () => {
     expect(Math.abs(motion.gait - before.gait)).toBeLessThan(.2);
     expect(motion.gaitPhase).toBeGreaterThan(before.gaitPhase);
   });
-  it('blends start/stop without resetting or instantly snapping the legs to neutral', () => {
+  it('mezcla empezar/detener sin reiniciando o al instante ajuste el piernas un neutro', () => {
     const motion = createChefLocomotion(); step(motion, 1 / 120, 0);
     expect(motion.stride).toBeGreaterThan(0); expect(motion.stride).toBeLessThan(.2);
     for (let i = 0; i < 40; i++) step(motion, 1 / 120, 0);
@@ -99,7 +99,7 @@ describe('continuous stride', () => {
     const stoppedPhase = motion.gaitPhase; step(motion, .02, Math.PI / 2);
     expect(motion.gaitPhase).toBeGreaterThan(stoppedPhase); expect(motion.stride).toBeLessThan(.4);
   });
-  it('does not run in place against a counter and follows actual wall-slide distance', () => {
+  it('hace ningún correr en colocar contra un encimera y sigue real deslizamiento por pared distancia', () => {
     const blocked = travel(), sliding = { ...blocked };
     for (let i = 0; i < 60; i++) {
       step(blocked, 1 / 120, 0, 0, { moving: true });
@@ -108,7 +108,7 @@ describe('continuous stride', () => {
     expect(blocked.stride).toBeLessThan(.0001);
     expect(sliding.stride).toBeCloseTo(.5, 3); expect(sliding.cadence).toBeCloseTo(6.5, 3);
   });
-  it('uses one step phase for opposing legs, arms and body sway', () => {
+  it('usa uno paso fase para opuesto piernas, brazos y cuerpo balanceo', () => {
     const motion = travel();
     const pose = sampleChefPose({ time: 100, id: 0, motion, held: null, action: 'idle', reduced: false });
     expect(pose.gait).toBe(motion.gait);
@@ -119,8 +119,8 @@ describe('continuous stride', () => {
   });
 });
 
-describe('lifecycle and existing gameplay isolation', () => {
-  it('freezes all motion history on pause and repeated render frames', () => {
+describe('ciclo de vida y existentes jugabilidad aislamiento', () => {
+  it('congela todo movimiento historial en pausa y repetido renderizar fotogramas', () => {
     const motion = travel(); step(motion, .02, Math.PI);
     const before = { ...motion };
     for (let i = 0; i < 100; i++) advanceChefLocomotion(motion, input(motion, 0, { yaw: 1 }));
@@ -135,13 +135,13 @@ describe('lifecycle and existing gameplay isolation', () => {
     advanceChefLocomotion(motion, next);
     expect(motion).toEqual(createChefLocomotion(50, 40, .7, next.time));
   });
-  it('keeps players independent and never mutates the supplied physics sample', () => {
+  it('mantiene jugadores independiente y nunca muta el suministrado física muestra', () => {
     const one = travel(), two = travel(); const unchanged = { ...two };
     const sample = Object.freeze(input(one, .02, { yaw: Math.PI, x: one.x + .076, moving: true }));
     expect(() => advanceChefLocomotion(one, sample)).not.toThrow();
     expect(two).toEqual(unchanged); expect(sample.yaw).toBe(Math.PI);
   });
-  it('removes secondary motion live and restores the exact paused pose', () => {
+  it('elimina secundario movimiento en vivo y restaura el exacto en pausa pose', () => {
     const motion = travel(); step(motion, .03, Math.PI / 2, CHEF_DASH_SPEED);
     const props = { time: 1, id: 0, motion, held: null, action: 'idle' as const, reduced: false };
     const before = sampleChefPose(props);
@@ -149,7 +149,7 @@ describe('lifecycle and existing gameplay isolation', () => {
     expect([reduced.gait, reduced.headY, reduced.hatZ, reduced.tailY, reduced.scarfX]).toEqual([0, 0, 0, 0, 0]);
     expect(sampleChefPose(props)).toEqual(before);
   });
-  it('keeps carried hand targets stable during turns and settles lean on workstation entry', () => {
+  it('mantiene llevado mano objetivos estable durante giros y estabiliza inclina en puesto de trabajo entrada', () => {
     const motion = travel(); step(motion, .05, Math.PI);
     const props = { time: 1, id: 0, motion, held: { kind: 'plate' as const, parts: [] }, action: 'idle' as const, reduced: false };
     const before = sampleChefPose(props);
@@ -158,7 +158,7 @@ describe('lifecycle and existing gameplay isolation', () => {
     expect(after.right).toEqual(before.right); expect(after.left).toEqual(before.left);
     expect(Math.abs(motion.lean)).toBeLessThan(.0001); expect(Math.abs(motion.lookYaw)).toBeLessThan(.0001);
   });
-  it('bounds work after a long suspended frame and never accumulates nonfinite values', () => {
+  it('límites trabajo tras un largo suspendido fotograma y nunca acumula ningún finito valores', () => {
     const motion = travel(); step(motion, 600, Math.PI, 0);
     for (const value of Object.values(motion)) expect(Number.isFinite(value)).toBe(true);
     expect(motion.cadence).toBeLessThan(.1);

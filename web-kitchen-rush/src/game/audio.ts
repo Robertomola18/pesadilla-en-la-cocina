@@ -39,7 +39,7 @@ export class KitchenAudio {
   private async loadChop(ctx: AudioContext): Promise<void> {
     try {
       const response = await fetch(AUDIO.chop, { signal: this.abort.signal });
-      if (!response.ok) throw new Error('Audio unavailable');
+      if (!response.ok) throw new Error('Audio no disponible');
       const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
       if (this.abort.signal.aborted) return;
       // Strip encoder/leading silence so the audible attack is on the contact frame.
@@ -48,7 +48,7 @@ export class KitchenAudio {
       this.chopOffset = Math.max(0, attack / buffer.sampleRate - .004);
       this.chopBuffer = buffer;
     } catch {
-      if (!this.abort.signal.aborted) console.warn('Chopping audio unavailable; using local percussion.');
+      if (!this.abort.signal.aborted) console.warn('Audio de corte no disponible; se usa percusión local.');
     }
   }
   private playChop(ctx: AudioContext): void {

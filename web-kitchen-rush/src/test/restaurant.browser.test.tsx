@@ -8,75 +8,75 @@ import { money } from '@/management/format';
 import type { Report } from '@/management/types';
 import '@/index.css';
 
-vi.mock('@/management/RestaurantScene', () => ({ default: ({ weatherMode, trafficAudio }: { weatherMode: string; trafficAudio: boolean }) => <div data-testid="mock-scene" data-weather={weatherMode} data-traffic={trafficAudio}>Restaurant world</div> }));
+vi.mock('@/management/RestaurantScene', () => ({ default: ({ weatherMode, trafficAudio }: { weatherMode: string; trafficAudio: boolean }) => <div data-testid="mock-scene" data-weather={weatherMode} data-traffic={trafficAudio}>Mundo del restaurante</div> }));
 beforeEach(async () => { restaurant.reset(); restaurant.welcome(); await page.viewport(1280, 800); });
 afterEach(async () => { vi.restoreAllMocks(); await page.viewport(1280, 800); });
 
-it('opens the management entry, with no direct character controls', async () => {
+it('abre el gestión entrada, con ningún directo personaje controles', async () => {
   const screen = await render(<ManagementGame />);
-  await expect.element(screen.getByRole('navigation', { name: 'Restaurant management' })).toBeVisible();
-  await expect.element(screen.getByRole('button', { name: /Open restaurant/ })).toBeVisible();
-  await expect.element(screen.getByRole('button', { name: 'Hold to work' })).not.toBeInTheDocument();
+  await expect.element(screen.getByRole('navigation', { name: 'Gestión del restaurante' })).toBeVisible();
+  await expect.element(screen.getByRole('button', { name: /Abrir restaurante/ })).toBeVisible();
+  await expect.element(screen.getByRole('button', { name: 'Mantén para trabajar' })).not.toBeInTheDocument();
   await screen.getByRole('button', { name: 'Team', exact: true }).click();
   await screen.getByRole('button', { name: /Hire chef/ }).click();
   expect(restaurant.state.staff).toHaveLength(3);
-  await expect.element(screen.getByRole('heading', { name: 'Miso chef' })).toBeVisible();
+  await expect.element(screen.getByRole('heading', { name: 'Marta chef' })).toBeVisible();
 });
-it('charges only confirmed placements and supports keyboard cancellation', async () => {
+it('cobra individual confirmado colocaciones y admite teclado cancelación', async () => {
   const screen = await render(<ManagementGame />);
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
-  await screen.getByRole('button', { name: /Olive planter/ }).click();
+  await screen.getByRole('button', { name: /Macetero de olivo/ }).click();
   expect(restaurant.state.cash).toBe(1250);
-  await screen.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await screen.getByRole('button', { name: 'Confirmar', exact: true }).click();
   expect(restaurant.state.cash).toBe(1185);
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
-  await screen.getByRole('button', { name: /Olive planter/ }).click();
+  await screen.getByRole('button', { name: /Macetero de olivo/ }).click();
   await userEvent.keyboard('{Escape}');
-  await expect.element(screen.getByRole('region', { name: 'Furniture placement' })).not.toBeInTheDocument();
+  await expect.element(screen.getByRole('region', { name: 'Colocación de muebles' })).not.toBeInTheDocument();
   expect(restaurant.state.cash).toBe(1185);
 });
-it('freezes business changes during service, but allows speed and pause', async () => {
+it('congela negocio cambios durante servicio, pero permite velocidad y pausa', async () => {
   const screen = await render(<ManagementGame />);
-  await screen.getByRole('button', { name: /Open restaurant/ }).click();
+  await screen.getByRole('button', { name: /Abrir restaurante/ }).click();
   await screen.getByRole('button', { name: '3x speed' }).click(); expect(restaurant.speed).toBe(3);
-  await screen.getByRole('button', { name: 'Pause service' }).click(); expect(restaurant.paused).toBe(true);
-  await screen.getByRole('button', { name: 'Menu', exact: true }).click();
-  await expect.element(screen.getByRole('button', { name: 'Raise Garden salad price' })).toBeDisabled();
+  await screen.getByRole('button', { name: 'Pausar servicio' }).click(); expect(restaurant.paused).toBe(true);
+  await screen.getByRole('button', { name: 'Carta', exact: true }).click();
+  await expect.element(screen.getByRole('button', { name: 'Raise Ensalada de huerta price' })).toBeDisabled();
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
-  await expect.element(screen.getByRole('button', { name: /Bistro table/ })).toBeDisabled();
+  await expect.element(screen.getByRole('button', { name: /Mesa bistró/ })).toBeDisabled();
 });
-it('ignores the global pause shortcut while recovering offline progress', async () => {
+it('ignora el global pausa atajo mientras recuperando sin conexión progreso', async () => {
   const screen = await render(<ManagementGame />); restaurant.open(); restaurant.catchingUp = true; restaurant.notify();
-  await expect.element(screen.getByRole('progressbar', { name: 'Offline progress' })).toBeVisible();
+  await expect.element(screen.getByRole('progressbar', { name: 'Progreso sin conexión' })).toBeVisible();
   await userEvent.keyboard(' '); expect(restaurant.paused).toBe(false);
   restaurant.catchingUp = false; restaurant.notify();
 });
-it('offers all city districts on a narrow phone without overflowing the page', async () => {
+it('ofrece todo ciudad distritos en un estrecho teléfono sin desbordante el página', async () => {
   await page.viewport(320, 740); const screen = await render(<ManagementGame />);
-  await screen.getByRole('button', { name: 'Neighborhood view' }).click();
+  await screen.getByRole('button', { name: 'Vista del barrio' }).click();
   for (const name of ['Whole city', 'Rooftop', 'Market', 'Gardens']) { await screen.getByRole('button', { name, exact: true }).click(); await expect.element(screen.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true'); }
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
-  await screen.getByRole('button', { name: 'Reset view' }).click();
-  await expect.element(screen.getByRole('navigation', { name: 'City districts' })).not.toBeInTheDocument();
+  await screen.getByRole('button', { name: 'Restablecer vista' }).click();
+  await expect.element(screen.getByRole('navigation', { name: 'Distritos de la ciudad' })).not.toBeInTheDocument();
 });
-it('keeps every navigation control and all top metrics inside a 320px phone', async () => {
+it('mantiene cada navegación control y todo arriba métricas dentro un 320px teléfono', async () => {
   await page.viewport(320, 740);
   const screen = await render(<ManagementGame />);
   await screen.getByRole('button', { name: 'Build', exact: true }).click();
-  for (const button of document.querySelectorAll('nav[aria-label="Restaurant management"] button')) { const rect = button.getBoundingClientRect(); expect(rect.left).toBeGreaterThanOrEqual(0); expect(rect.right).toBeLessThanOrEqual(320); }
+  for (const button of document.querySelectorAll('nav[aria-label="Gestión del restaurante"] button')) { const rect = button.getBoundingClientRect(); expect(rect.left).toBeGreaterThanOrEqual(0); expect(rect.right).toBeLessThanOrEqual(320); }
   const cash = screen.getByTestId('cash').element().getBoundingClientRect(); expect(cash.right).toBeLessThan(320);
-  await expect.element(screen.getByRole('button', { name: /Bistro table/ })).toBeVisible();
+  await expect.element(screen.getByRole('button', { name: /Mesa bistró/ })).toBeVisible();
 });
-it('renames with validation and requires explicit confirmation before reset', async () => {
+it('renombra con validación y requiere explícito confirmación antes reinicio', async () => {
   const screen = await render(<><ManagementGame /><Toaster /></>);
   await screen.getByRole('button', { name: 'Restaurant settings' }).click();
-  await screen.getByLabelText('Restaurant name').fill('Juniper & Friends');
-  await screen.getByRole('button', { name: 'Save', exact: true }).click(); expect(restaurant.state.name).toBe('Juniper & Friends');
-  await screen.getByRole('button', { name: 'Start a new restaurant', exact: true }).click();
-  expect(restaurant.state.name).toBe('Juniper & Friends');
-  await screen.getByRole('button', { name: 'Keep my restaurant' }).click(); expect(restaurant.state.name).toBe('Juniper & Friends');
+  await screen.getByLabelText('Nombre del restaurante').fill('Enebro & Friends');
+  await screen.getByRole('button', { name: 'Guardar', exact: true }).click(); expect(restaurant.state.name).toBe('Enebro & Friends');
+  await screen.getByRole('button', { name: 'Empezar un restaurante nuevo', exact: true }).click();
+  expect(restaurant.state.name).toBe('Enebro & Friends');
+  await screen.getByRole('button', { name: 'Conservar mi restaurante' }).click(); expect(restaurant.state.name).toBe('Enebro & Friends');
 });
-it('shows real closing numbers and pays milestones only once', async () => {
+it('muestra real cierre números y paga hitos individual una vez', async () => {
   const screen = await render(<ManagementGame />);
   restaurant.open(); for (let i = 0; i < 2500 && restaurant.state.day === 1; i++) restaurant.update(.1);
   expect(restaurant.state.phase).toBe('service'); expect(restaurant.state.day).toBe(2);
@@ -89,11 +89,11 @@ it('shows real closing numbers and pays milestones only once', async () => {
   await expect.element(screen.getByTestId('report-profit')).toHaveTextContent(money(report.profit));
   await expect.element(screen.getByRole('table', { name: 'Day 1 income and expenses' })).toBeInTheDocument();
   const clock = restaurant.state.clock; restaurant.update(.1); expect(restaurant.state.clock).toBeGreaterThan(clock);
-  await screen.getByRole('button', { name: 'Back to ledger' }).click();
+  await screen.getByRole('button', { name: 'Volver al Libro mayor' }).click();
   const before = restaurant.state.cash;
-  await screen.getByRole('button', { name: 'Collect reward', exact: false }).first().click();
+  await screen.getByRole('button', { name: 'Recoger recompensa', exact: false }).primera().click();
   expect(restaurant.state.cash).toBe(before + 180);
-  await expect.element(screen.getByRole('button', { name: 'Collected', exact: false }).first()).toBeDisabled();
+  await expect.element(screen.getByRole('button', { name: 'Conseguido', exact: false }).primera()).toBeDisabled();
 });
 
 it.each([320, 1280])('offers session-only weather controls without changing the restaurant at %spx', async width => {
@@ -101,8 +101,8 @@ it.each([320, 1280])('offers session-only weather controls without changing the 
   const screen = await render(<ManagementGame />);
   const before = JSON.stringify(restaurant.state);
   await screen.getByRole('button', { name: 'Restaurant settings' }).click();
-  await expect.element(screen.getByRole('radio', { name: 'Auto cycle' })).toBeChecked();
-  for (const [label, value] of [['Light rain', 'rain'], ['Bright sun', 'sun'], ['Golden hour', 'sunset'], ['Auto cycle', 'auto']]) {
+  await expect.element(screen.getByRole('radio', { name: 'Ciclo automático' })).toBeChecked();
+  for (const [label, value] of [['Lluvia ligera', 'rain'], ['Sol brillante', 'sun'], ['Hora dorada', 'sunset'], ['Ciclo automático', 'auto']]) {
     await screen.getByRole('radio', { name: label }).click();
     await expect.element(screen.getByRole('radio', { name: label })).toBeChecked();
     await expect.element(screen.getByTestId('mock-scene')).toHaveAttribute('data-weather', value);
@@ -114,12 +114,12 @@ it.each([320, 1280])('offers session-only weather controls without changing the 
   const weather = screen.getByTestId('weather-readout').element().getBoundingClientRect();
   expect(weather.left).toBeGreaterThanOrEqual(0); expect(weather.right).toBeLessThanOrEqual(width);
 });
-it('keeps service running when manually choosing weather in settings', async () => {
+it('mantiene servicio en marcha cuando manualmente eligiendo tiempo en ajustes', async () => {
   const screen = await render(<ManagementGame />);
-  await screen.getByRole('button', { name: /Open restaurant/ }).click();
+  await screen.getByRole('button', { name: /Abrir restaurante/ }).click();
   await screen.getByRole('button', { name: 'Restaurant settings' }).click();
   expect(restaurant.paused).toBe(false);
-  await screen.getByRole('radio', { name: 'Light rain' }).click();
+  await screen.getByRole('radio', { name: 'Lluvia ligera' }).click();
   await userEvent.keyboard('{Escape}');
   expect(restaurant.paused).toBe(false);
   await expect.element(screen.getByTestId('mock-scene')).toHaveAttribute('data-weather', 'rain');
@@ -128,14 +128,14 @@ it('keeps service running when manually choosing weather in settings', async () 
 it.each([320, 1280])('offers independent traffic audio without changing saves or resuming service at %spx', async width => {
   await page.viewport(width, 800);
   const screen = await render(<ManagementGame />);
-  await screen.getByRole('button', { name: /Open restaurant/ }).click();
+  await screen.getByRole('button', { name: /Abrir restaurante/ }).click();
   await screen.getByRole('button', { name: 'Restaurant settings' }).click();
-  const soundtrack = restaurant.state.music, before = JSON.stringify(restaurant.state), toggle = screen.getByRole('switch', { name: 'City traffic', exact: true });
+  const soundtrack = restaurant.state.music, before = JSON.stringify(restaurant.state), toggle = screen.getByRole('switch', { name: 'Tráfico de la ciudad', exact: true });
   await expect.element(toggle).toBeChecked(); await toggle.click();
   await expect.element(toggle).not.toBeChecked();
   await expect.element(screen.getByTestId('mock-scene')).toHaveAttribute('data-traffic', 'false');
   expect(JSON.stringify(restaurant.state)).toBe(before);
-  await expect.element(screen.getByRole('switch', { name: 'Rooftop soundtrack' })).toHaveAttribute('aria-checked', String(soundtrack));
+  await expect.element(screen.getByRole('switch', { name: 'Banda sonora de la azotea' })).toHaveAttribute('aria-checked', String(soundtrack));
   const rect = toggle.element().getBoundingClientRect(); expect(rect.left).toBeGreaterThanOrEqual(0); expect(rect.right).toBeLessThanOrEqual(width);
   await toggle.click(); await userEvent.keyboard('{Escape}');
   await expect.element(screen.getByTestId('mock-scene')).toHaveAttribute('data-traffic', 'true');
@@ -143,7 +143,7 @@ it.each([320, 1280])('offers independent traffic audio without changing saves or
 });
 
 const sampleReport: Report = { challenges: [], day: 1, revenue: 300, tips: 20, ingredients: 90, wages: 60, rent: 30, debtPayment: 0, profit: 140, served: 10, missed: 2, rating: 4 };
-it('reopens a saved daily summary without changing money, wages or the current day', async () => {
+it('reabre un guardado diario resumen sin cambiar dinero, nóminas o el real jornada', async () => {
   restaurant.state.history = [{ ...sampleReport }]; restaurant.state.day = 2;
   restaurant.train(10);
   const screen = await render(<ManagementGame />);
@@ -155,21 +155,21 @@ it('reopens a saved daily summary without changing money, wages or the current d
   await summary.click();
   await expect.element(screen.getByRole('heading', { name: 'Day 1 summary' })).toBeVisible();
   await expect.element(screen.getByTestId('report-labor')).toHaveTextContent('$60');
-  await screen.getByRole('button', { name: 'Back to ledger' }).click();
+  await screen.getByRole('button', { name: 'Volver al Libro mayor' }).click();
   expect(JSON.stringify(restaurant.state)).toBe(before);
   await summary.click();
   await userEvent.keyboard('{Escape}');
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
   expect(restaurant.state.day).toBe(2);
 });
-it('keeps ongoing service running while reviewing history', async () => {
+it('mantiene en curso servicio en marcha mientras revisando historial', async () => {
   restaurant.state.history = [{ ...sampleReport }]; restaurant.state.day = 2;
   const screen = await render(<ManagementGame />);
-  await screen.getByRole('button', { name: /Open restaurant/ }).click();
+  await screen.getByRole('button', { name: /Abrir restaurante/ }).click();
   await screen.getByRole('button', { name: 'Ledger', exact: true }).click();
   await screen.getByRole('button', { name: 'View Day 1 summary' }).click();
   expect(restaurant.paused).toBe(false);
-  await screen.getByRole('button', { name: 'Back to ledger' }).click();
+  await screen.getByRole('button', { name: 'Volver al Libro mayor' }).click();
   expect(restaurant.paused).toBe(false);
   const clock = restaurant.state.clock; restaurant.update(.1); expect(restaurant.state.clock).toBeGreaterThan(clock);
 });
@@ -182,15 +182,15 @@ it.each([[240, 'higher'], [40, 'lower'], [140, 'unchanged']])('compares a %s pro
   await expect.element(screen.getByTestId('report-comparison')).toHaveTextContent('Day 1');
   if (direction !== 'unchanged') await expect.element(screen.getByTestId('report-comparison')).toHaveTextContent('$100');
 });
-it('shows a loss and no invented margin for early closing without sales', async () => {
+it('muestra un pérdida y ningún inventado margen para antes cierre sin ventas', async () => {
   restaurant.open(); restaurant.closeEarly(); restaurant.update(.1);
   const screen = await render(<ManagementGame />);
   await screen.getByRole('button', { name: 'Read latest report: Day 1' }).click();
   await expect.element(screen.getByTestId('report-revenue')).toHaveTextContent('$0');
   await expect.element(screen.getByTestId('report-profit')).toHaveTextContent('-$90');
-  await expect.element(screen.getByText('Loss', { exact: true })).toBeVisible();
+  await expect.element(screen.getByText('Pérdida', { exact: true })).toBeVisible();
   await expect.element(screen.getByText('No sales today · margin unavailable')).toBeVisible();
-  await expect.element(screen.getByTestId('report-comparison')).toHaveTextContent('Your first service day');
+  await expect.element(screen.getByTestId('report-comparison')).toHaveTextContent('Tu primera jornada de servicio');
 });
 it.each([320, 390, 768])('keeps the report and next-day action usable at %spx, with scrollable details', async width => {
   await page.viewport(width, 740);
@@ -205,11 +205,11 @@ it.each([320, 390, 768])('keeps the report and next-day action usable at %spx, w
   const scroll = screen.getByTestId('report-scroll').element();
   expect(scroll.scrollWidth).toBeLessThanOrEqual(scroll.clientWidth);
   expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight);
-  const button = screen.getByRole('button', { name: 'Back to ledger' }).element().getBoundingClientRect();
+  const button = screen.getByRole('button', { name: 'Volver al Libro mayor' }).element().getBoundingClientRect();
   expect(button.bottom).toBeLessThan(740); expect(button.height).toBeGreaterThanOrEqual(44);
   scroll.scrollTop = scroll.scrollHeight;
-  await expect.element(screen.getByRole('rowheader', { name: 'Loan repayment' })).toBeVisible();
-  await screen.getByRole('button', { name: 'Back to ledger' }).click();
+  await expect.element(screen.getByRole('rowheader', { name: 'Devolución del préstamo' })).toBeVisible();
+  await screen.getByRole('button', { name: 'Volver al Libro mayor' }).click();
   expect(restaurant.state.day).toBe(2);
   await screen.getByRole('button', { name: 'View Day 1 summary' }).click();
   await expect.element(screen.getByTestId('report-profit')).toHaveTextContent('$110');

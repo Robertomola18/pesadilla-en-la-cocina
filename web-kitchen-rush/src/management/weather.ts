@@ -3,7 +3,7 @@ import { cityLoop, sampleStreet } from './city-motion';
 /** Session-only scenery; never stored in the restaurant save or used by its economy. */
 export type WeatherKind = 'sunset' | 'sun' | 'rain';
 export type WeatherMode = 'auto' | WeatherKind;
-export const WEATHER_LABELS: Record<WeatherMode, string> = { auto: 'Auto cycle', sunset: 'Golden hour', sun: 'Bright sun', rain: 'Light rain' };
+export const WEATHER_LABELS: Record<WeatherMode, string> = { auto: 'Ciclo automático', sunset: 'Hora dorada', sun: 'Sol brillante', rain: 'Lluvia ligera' };
 export const WEATHER_CYCLE = 108;
 export const WEATHER_FADE = 5;
 export const RAIN_COUNT = 480;

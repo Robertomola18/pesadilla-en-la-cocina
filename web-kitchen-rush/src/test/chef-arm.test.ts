@@ -9,7 +9,7 @@ const restingPose = (id: number, gait = 0) => sampleChefPose({
   id, time: 0, motion: { ...createChefLocomotion(), gait }, held: null, action: 'idle', reduced: false,
 });
 
-describe('relaxed connected chef arms', () => {
+describe('relajado conectado cocinero brazos', () => {
   it.each([0, 1])('keeps chef %i elbows down and close to the jacket throughout the gait', id => {
     for (let gait = -1; gait <= 1; gait += .05) {
       const pose = restingPose(id, gait);
@@ -95,18 +95,18 @@ describe('relaxed connected chef arms', () => {
     } finally { rig.dispose(); }
   });
 
-  it('does not share arm transforms between players or drift at a frozen pose', () => {
-    const first = createChefRig(0), second = createChefRig(1);
+  it('hace ningún comparte brazo transforma entre jugadores o deriva en un congelado pose', () => {
+    const primera = createChefRig(0), segunda = createChefRig(1);
     const poseFirst = createChefArmPoser(), poseSecond = createChefArmPoser();
     try {
       const idle = restingPose(1);
-      poseSecond(second.arms[0], -1, idle.right);
-      second.arms[0].upper.updateMatrix();
-      const snapshot = second.arms[0].upper.matrix.clone();
-      poseFirst(first.arms[0], -1, [-.3, 1.6, 1]);
-      poseSecond(second.arms[0], -1, idle.right); second.arms[0].upper.updateMatrix();
-      expect(second.arms[0].upper.matrix.equals(snapshot)).toBe(true);
-      expect(second.arms[0].hand.position.toArray()).toEqual(idle.right);
-    } finally { first.dispose(); second.dispose(); }
+      poseSecond(segunda.arms[0], -1, idle.right);
+      segunda.arms[0].upper.updateMatrix();
+      const snapshot = segunda.arms[0].upper.matrix.clone();
+      poseFirst(primera.arms[0], -1, [-.3, 1.6, 1]);
+      poseSecond(segunda.arms[0], -1, idle.right); segunda.arms[0].upper.updateMatrix();
+      expect(segunda.arms[0].upper.matrix.equals(snapshot)).toBe(true);
+      expect(segunda.arms[0].hand.position.toArray()).toEqual(idle.right);
+    } finally { primera.dispose(); segunda.dispose(); }
   });
 });

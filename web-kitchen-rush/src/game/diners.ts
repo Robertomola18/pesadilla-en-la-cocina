@@ -9,7 +9,7 @@ export interface Diner {
   stage: GuestStage; since: number; admitted: number; x: number; z: number; yaw: number;
   path: GuestPoint[]; waypoint: number; distance: number; moving: boolean;
   servedAt: number | null; outcome: 'pending' | 'served' | 'missed';
-  patience: number; sit: number; mealStarted: number | null; lobby: number | null; standStart: { sit: number; z: number } | null;
+  paciencia: number; sit: number; mealStarted: number | null; lobby: number | null; standStart: { sit: number; z: number } | null;
 }
 const SPECIES: GuestSpecies[] = ['mouse', 'crocodile', 'rabbit', 'bear'];
 const SEAT_ORDER = [2, 4, 0, 3, 5, 1];
@@ -28,7 +28,7 @@ export class DiningRoom {
     this.guests.push({ id: order.id, recipe: order.recipe, species: SPECIES[(order.id - 1) % 4], seat: null,
       stage: 'queued', since: time, admitted: time, ...GUEST_ENTRY, yaw: Math.PI,
       path: [], waypoint: 0, distance: 0, moving: false, servedAt: null, outcome: 'pending',
-      patience: 1, sit: 0, mealStarted: null, lobby: null, standStart: null });
+      paciencia: 1, sit: 0, mealStarted: null, lobby: null, standStart: null });
     this.admit(time);
   }
   serve(id: number, time: number): void {

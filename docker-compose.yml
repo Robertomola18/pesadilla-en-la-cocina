@@ -1,0 +1,14 @@
+services:
+  pesadilla:
+    build: .
+    container_name: rsilva_pesadilla
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - /home/orangepi/backups/pesadilla:/app/backups
+      - /mnt/nas_backups/Pesadilla:/app/nas
+    tmpfs:
+      - /dev/shm/pesadilla_data:size=16m,mode=700,uid=1000,gid=1000
+    stop_signal: SIGTERM
+    stop_grace_period: 20s

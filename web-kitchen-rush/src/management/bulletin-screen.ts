@@ -17,7 +17,7 @@ export function paintBulletin(ctx: CanvasRenderingContext2D, data: BulletinReado
   text(data.status, 50, 204, 25, '#F2B743');
   ctx.fillStyle = '#FFF2D7'; ctx.fillRect(48, 242, 250, 247);
   text(String(data.guests).padStart(2, '0'), 70, 395, 138, '#224F4A', true, 208);
-  text('GUESTS NOW', 74, 453, 28, '#224F4A');
+  text('CLIENTES AHORA', 74, 453, 28, '#224F4A');
   const notice = data.notices[page] ?? data.notices[0];
   text(notice.label, 337, 281, 23, '#F2B743', false, 636);
   const words = notice.title.split(' '), lines: string[] = []; let line = '';

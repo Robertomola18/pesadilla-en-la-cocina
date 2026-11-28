@@ -9,12 +9,12 @@ const number = (value: number): string => value.toLocaleString('en-US');
 /** Copy and filenames come only from the completed shift, not current menu selections. */
 export function scorecardDetails(result: Results): { title: string; text: string; filename: string; description: string } {
   const shift = SHIFTS[result.level].name;
-  const mode = result.mode === 'coop' ? 'Couch co-op' : 'Solo';
+  const mode = result.mode === 'coop' ? 'Cooperativo local' : 'Individual';
   return {
-    title: `Kitchen Rush · ${shift}`,
-    text: `${result.mode === 'coop' ? 'We' : 'I'} scored ${number(result.score)} points in Kitchen Rush! ${shift} · ${mode} · ${result.stars}/3 stars · ${result.served} orders served. Can you beat ${result.mode === 'coop' ? 'our' : 'my'} score?`,
+    title: `Pesadilla en la Cocina · ${shift}`,
+    text: `${result.mode === 'coop' ? 'We' : 'I'} scored ${number(result.score)} points in Pesadilla en la Cocina! ${shift} · ${mode} · ${result.stars}/3 stars · ${result.served} orders served. Can you beat ${result.mode === 'coop' ? 'our' : 'my'} score?`,
     filename: `kitchen-rush-${shift.toLowerCase().replace(/ /g, '-')}-${result.mode}-${result.score}.png`,
-    description: `${shift}, ${mode}: ${number(result.score)} points, ${result.stars} of 3 stars. ${result.served} orders served, ${result.missed} missed. Order points ${number(result.orderPoints)}, tips +${number(result.tips)}, penalties −${number(result.penalties)}.${result.newBest ? ' New personal best.' : ''}`,
+    description: `${shift}, ${mode}: ${number(result.score)} points, ${result.stars} de 3 estrellas. ${result.served} orders served, ${result.missed} missed. Puntos por pedidos ${number(result.orderPoints)}, tips +${number(result.tips)}, penalties −${number(result.penalties)}.${result.newBest ? ' Nuevo récord personal.' : ''}`,
   };
 }
 
@@ -58,8 +58,8 @@ function paintScorecard(ctx: CanvasRenderingContext2D, result: Results): void {
     ctx.save(); ctx.shadowColor = COLORS.amber; ctx.shadowBlur = 20; ctx.fillStyle = COLORS.amber;
     ctx.beginPath(); ctx.ellipse(x, y + 23, 8, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
-  text('KITCHEN RUSH', 540, 158, 86, COLORS.paper, true);
-  text('GOOD FOOD. GREAT CHAOS.', 540, 205, 24, COLORS.gold);
+  text('PESADILLA EN LA COCINA', 540, 158, 86, COLORS.paper, true);
+  text('BUENA COMIDA. GRAN CAOS.', 540, 205, 24, COLORS.gold);
 
   ctx.save(); ctx.shadowColor = COLORS.ink; ctx.shadowBlur = 28; ctx.shadowOffsetY = 14;
   ctx.fillStyle = COLORS.paper; ctx.beginPath(); ctx.moveTo(88, 267);
@@ -68,7 +68,7 @@ function paintScorecard(ctx: CanvasRenderingContext2D, result: Results): void {
   for (let x = 992; x >= 88; x -= 16) ctx.lineTo(x, 1147 + ((992 - x) / 16 % 2) * 10);
   ctx.closePath(); ctx.fill(); ctx.restore();
 
-  text(`SHIFT 0${result.level + 1}  /  ${result.mode === 'coop' ? 'COUCH CO-OP' : 'SOLO SERVICE'}`, 540, 322, 24, COLORS.muted);
+  text(`TURNO 0${result.level + 1}  /  ${result.mode === 'coop' ? 'COOPERATIVO LOCAL' : 'SERVICIO INDIVIDUAL'}`, 540, 322, 24, COLORS.muted);
   text(SHIFTS[result.level].name, 540, 387, 56, COLORS.ink, true);
   for (let i = 0; i < 3; i++) {
     const x = 438 + i * 102; const y = i === 1 ? 454 : 464; const radius = i === 1 ? 40 : 33;
@@ -82,19 +82,19 @@ function paintScorecard(ctx: CanvasRenderingContext2D, result: Results): void {
     ctx.lineWidth = 3; ctx.strokeStyle = i < result.stars ? COLORS.gold : COLORS.muted; ctx.stroke();
   }
   text(number(result.score), 540, 648, 166, COLORS.ink, true, 'center', 752);
-  text('POINTS ON THE BOARD', 540, 695, 24, COLORS.muted);
+  text('PUNTOS EN EL MARCADOR', 540, 695, 24, COLORS.muted);
 
   if (result.newBest) {
     roundRect(390, 722, 300, 44, 12, COLORS.tomato);
-    text('NEW PERSONAL BEST', 540, 752, 21, COLORS.paper);
+    text('NUEVO RÉCORD PERSONAL', 540, 752, 21, COLORS.paper);
   } else {
-    text(result.stars === 3 ? 'THREE-STAR SERVICE' : result.stars > 0 ? 'NICELY SERVED!' : 'EVERY GREAT CHEF STARTS SOMEWHERE', 540, 752, 21, COLORS.teal);
+    text(result.stars === 3 ? 'SERVICIO DE TRES ESTRELLAS' : result.stars > 0 ? '¡BIEN SERVIDO!' : 'TODO GRAN COCINERO EMPIEZA EN ALGÚN LUGAR', 540, 752, 21, COLORS.teal);
   }
   line(793);
   const rows = [
-    ['Order points', number(result.orderPoints)],
-    ['Tips earned', `+${number(result.tips)}`],
-    ['Missed-order penalties', `−${number(result.penalties)}`],
+    ['Puntos por pedidos', number(result.orderPoints)],
+    ['Propinas obtenidas', `+${number(result.tips)}`],
+    ['Penalizaciones por pedidos fallidos', `−${number(result.penalties)}`],
   ];
   rows.forEach(([label, value], i) => {
     const y = 844 + i * 58;
@@ -103,11 +103,11 @@ function paintScorecard(ctx: CanvasRenderingContext2D, result: Results): void {
   });
   line(990);
   roundRect(148, 1019, 784, 88, 18, COLORS.inlay);
-  text(`${number(result.served)} SERVED`, 344, 1073, 28, COLORS.teal);
-  text(`${number(result.missed)} MISSED`, 736, 1073, 28, COLORS.muted);
+  text(`${number(result.served)} SERVIDOS`, 344, 1073, 28, COLORS.teal);
+  text(`${number(result.missed)} FALLIDOS`, 736, 1073, 28, COLORS.muted);
   ctx.strokeStyle = COLORS.paper; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(540, 1037); ctx.lineTo(540, 1089); ctx.stroke();
-  text('Your rooftop. Your rush.', 540, 1222, 42, COLORS.paper, true);
-  text(`CAN YOU BEAT ${result.mode === 'coop' ? 'OUR' : 'MY'} SCORE?`, 540, 1273, 25, COLORS.gold);
+  text('Tu azotea. Tu avalancha.', 540, 1222, 42, COLORS.paper, true);
+  text(`¿PUEDES SUPERAR ${result.mode === 'coop' ? 'OUR' : 'MY'} PUNTUACIÓN?`, 540, 1273, 25, COLORS.gold);
 }
 
 /** Generates a shareable file; callers own any object URL they create for its preview. */

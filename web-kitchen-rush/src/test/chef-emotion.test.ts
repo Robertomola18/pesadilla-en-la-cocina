@@ -29,14 +29,14 @@ function burn(st = station('grill')): void {
   st.heat = 14.99; if (st.item?.kind === 'patty') st.item.state = 'cooked'; game.update(.02, []);
 }
 
-describe('event-driven chef emotions', () => {
+describe('por eventos cocinero emociones', () => {
   it.each([false, true])('celebrates complete salad and burger, counter plate = %s', onCounter => {
     combine(0, onCounter);
     expect(game.chefEmotions.get(0)?.kind).toBe('happy'); expect(game.chefEmotions.has(1)).toBe(false);
     tick(3.1); expect(game.chefEmotions.size).toBe(0);
     combine(1, onCounter, true); expect(game.chefEmotions.get(1)?.kind).toBe('happy');
   });
-  it('does not celebrate partial, duplicate, raw or blocked food combinations', () => {
+  it('hace ningún celebrar partial, duplicado, crudo o bloqueado comida combinaciones', () => {
     const c = game.state.chefs[0], st = station('counter');
     st.item = { kind: 'plate', parts: [] }; c.held = { kind: 'tomato', state: 'chopped' }; game.interact(c, st);
     c.held = { kind: 'tomato', state: 'chopped' }; game.interact(c, st);
@@ -44,11 +44,11 @@ describe('event-driven chef emotions', () => {
     st.fire = 1; c.held = { kind: 'lettuce', state: 'chopped' }; game.interact(c, st);
     expect(game.chefEmotions.size).toBe(0);
   });
-  it('does not retrigger by picking up or putting down a finished dish', () => {
+  it('hace ningún reactivar por cogiendo arriba o poniendo abajo un terminado plato', () => {
     combine(); tick(3.1); const c = game.state.chefs[0], st = station('counter');
     game.interact(c, st); game.interact(c, st); expect(game.chefEmotions.size).toBe(0);
   });
-  it('celebrates actual delivery, not failed orders, without changing scoring', () => {
+  it('celebra real entrega, ningún fallido pedidos, sin cambiar puntuación', () => {
     const c = game.state.chefs[1], serve = station('serve');
     c.held = { kind: 'plate', parts: [...RECIPES.burger.parts] }; game.interact(c, serve);
     expect(game.chefEmotions.size).toBe(0); expect(game.state.served).toBe(0);
@@ -56,7 +56,7 @@ describe('event-driven chef emotions', () => {
     expect(game.state.served).toBe(1); expect(game.state.score).toBe(70); expect(c.held).toBeNull();
     expect(game.chefEmotions.get(1)?.kind).toBe('happy'); expect(game.chefEmotions.has(0)).toBe(false);
   });
-  it('attributes burnt food to the chef who placed it, not the nearest teammate', () => {
+  it('atributos quemado comida un el cocinero quien colocado ello, ningún el más cercano compañero', () => {
     const st = grill(1); const other = game.state.chefs[0];
     Object.assign(other, { x: st.x, z: st.z + 1.25, facing: Math.PI });
     st.heat = 4.99; game.update(.02, []); expect(st.item).toMatchObject({ state: 'cooked' }); expect(game.chefEmotions.size).toBe(0);
@@ -64,14 +64,14 @@ describe('event-driven chef emotions', () => {
     const cue = game.chefEmotions.get(1); tick(1); expect(game.chefEmotions.get(1)).toBe(cue);
     tick(6); expect(st.fire).toBe(1); expect(game.chefEmotions.size).toBe(0);
   });
-  it('reassigns a removed and replaced raw patty and never blames a stale grill owner', () => {
+  it('reasigna un eliminado y reemplazado crudo carne y nunca culpa un obsoleto parrilla propietario', () => {
     const st = grill(0); game.interact(game.state.chefs[1], st);
     game.interact(game.state.chefs[1], st); burn(st);
     expect(game.chefEmotions.get(1)?.kind).toBe('disappointed'); expect(game.chefEmotions.has(0)).toBe(false);
     tick(4); st.item = null; st.fire = 0; grill(0, st); burn(st);
     expect(game.chefEmotions.get(0)?.kind).toBe('disappointed'); expect(game.chefEmotions.has(1)).toBe(false);
   });
-  it('supports simultaneous independent happy and disappointed faces via actual player input', () => {
+  it('admite simultáneo independiente contento y decepcionado caras mediante real jugador entrada', () => {
     const st = grill(1), counter = station('counter'), c = game.state.chefs[0];
     st.heat = 14.99; if (st.item?.kind === 'patty') st.item.state = 'cooked';
     counter.item = { kind: 'tomato', state: 'chopped' }; c.held = { kind: 'plate', parts: ['lettuce:chopped'] };
@@ -79,13 +79,13 @@ describe('event-driven chef emotions', () => {
     game.update(.02, [{ ...idle, pick: true }, idle]);
     expect([...game.chefEmotions.values()].map(cue => cue.kind)).toEqual(['happy', 'disappointed']);
   });
-  it('keeps ownership independent on two grills burning at once', () => {
+  it('mantiene propiedad independiente en dos parrillas arder en una vez', () => {
     const grills = game.state.stations.filter(st => st.kind === 'grill');
     grills.forEach((st, i) => { grill(i, st); st.heat = 14.99; if (st.item?.kind === 'patty') st.item.state = 'cooked'; });
     game.update(.02, []); expect(game.chefEmotions.size).toBe(2);
     expect([...game.chefEmotions.values()].every(cue => cue.kind === 'disappointed')).toBe(true);
   });
-  it('smoothly interrupts joy with disappointment and allows recovery through a new dish', () => {
+  it('suavemente interrumpe alegríun con decepción y permite recuperación mediante un nuevo plato', () => {
     const st = grill(); combine(); tick(.5);
     const previous = sampleChefEmotion(game.chefEmotions.get(0), game.state.elapsed); burn(st);
     expect(sampleChefEmotion(game.chefEmotions.get(0), game.state.elapsed)).toEqual(previous);
@@ -93,7 +93,7 @@ describe('event-driven chef emotions', () => {
     combine(); tick(.3); expect(sampleChefEmotion(game.chefEmotions.get(0), game.state.elapsed)).toEqual({ happy: 1, disappointed: 0 });
     expect(game.chefEmotions.size).toBe(1);
   });
-  it('freezes expression blends and cooking during pause and expires after resume', () => {
+  it('congela expresión mezcla y cocción durante pausa y caduca tras reanudar', () => {
     const st = grill(1); combine(); tick(.08); st.heat = 14.99;
     const pose = sampleChefEmotion(game.chefEmotions.get(0), game.state.elapsed);
     game.pause(true); tick(20);
@@ -110,14 +110,14 @@ describe('event-driven chef emotions', () => {
     game.start(true); const newGrill = station('grill'); newGrill.item = oldItem; burn(newGrill);
     expect(game.chefEmotions.size).toBe(0);
   });
-  it('excludes inactive solo chef and suppresses reactions outside active play', () => {
+  it('excluye inactivo individual cocinero y suprime reacciones fuera activo jugar', () => {
     game.select(0, 'solo'); game.start(true); combine(1); expect(game.chefEmotions.size).toBe(0);
     game.pause(true); combine(); expect(game.chefEmotions.size).toBe(0);
     game.setPhase('menu'); combine(); expect(game.chefEmotions.size).toBe(0);
   });
 });
 
-describe('facial blending', () => {
+describe('facial mezcla', () => {
   it.each(['happy', 'disappointed'] as const)('%s eases in, holds, and returns exactly to neutral', kind => {
     const cue: ChefEmotionCue = { kind, startedAt: 10, from: { happy: 0, disappointed: 0 } };
     expect(sampleChefEmotion(cue, 10)[kind]).toBe(0);
@@ -127,7 +127,7 @@ describe('facial blending', () => {
     expect(sampleChefEmotion(cue, 10 + EMOTION_SECONDS[kind])).toEqual({ happy: 0, disappointed: 0 });
     expect(sampleChefEmotion(cue, 9)).toEqual({ happy: 0, disappointed: 0 });
   });
-  it('reduced motion retains a static readable face, no blink or animated transition needed', () => {
+  it('reducido movimiento conserva un estático legible cara, ningún parpadeo o animado transición necesario', () => {
     const cue: ChefEmotionCue = { kind: 'disappointed', startedAt: 0, from: { happy: 1, disappointed: 0 } };
     expect(sampleChefEmotion(cue, 0, true)).toEqual({ happy: 0, disappointed: 1 });
     expect(sampleChefEmotion(cue, .1, true)).toEqual(sampleChefEmotion(cue, 3.5, true));
@@ -155,11 +155,11 @@ describe('facial blending', () => {
       expect(new THREE.Box3().setFromObject(rig.root).isEmpty()).toBe(false);
     } finally { rig.dispose(); }
   });
-  it('does not share facial weights or dispose another player’s geometry', () => {
-    const first = createChefRig(0), second = createChefRig(1);
-    const released = vi.fn(); second.face.mouth.geometry.addEventListener('dispose', released);
-    first.face.apply({ happy: 1, disappointed: 0 }, 1); first.dispose();
-    expect(second.face.mouth.morphTargetInfluences).toEqual([0, 0]); expect(released).not.toHaveBeenCalled();
-    second.dispose(); expect(released).toHaveBeenCalledOnce();
+  it('hace ningún comparte facial pesos o liberar otro del jugador geometríun', () => {
+    const primera = createChefRig(0), segunda = createChefRig(1);
+    const released = vi.fn(); segunda.face.mouth.geometry.addEventListener('dispose', released);
+    primera.face.apply({ happy: 1, disappointed: 0 }, 1); primera.dispose();
+    expect(segunda.face.mouth.morphTargetInfluences).toEqual([0, 0]); expect(released).not.toHaveBeenCalled();
+    segunda.dispose(); expect(released).toHaveBeenCalledOnce();
   });
 });

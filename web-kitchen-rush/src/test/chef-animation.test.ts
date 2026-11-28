@@ -7,44 +7,44 @@ import { createChefLocomotion } from '@/game/chef-locomotion';
 const idle: ChefPoseInput = { time: 1, id: 0, motion: createChefLocomotion(), held: null, action: 'idle', reduced: false };
 const walking = { ...createChefLocomotion(), stride: 1, gait: Math.sin(1), gaitPhase: 1 };
 const dashing = { ...walking, gait: Math.sin(2), gaitPhase: 2, dashBlend: 1 };
-describe('code-driven chef poses', () => {
-  it('shares the continuous locomotion gait across limbs and dash accents', () => {
+describe('por código cocinero sitúun', () => {
+  it('comparte el continuo locomoción marcha entre extremidades y arrancada toques', () => {
     const walk = sampleChefPose({ ...idle, motion: walking });
     const dash = sampleChefPose({ ...idle, motion: dashing });
     expect(walk.legLeft).toBe(-walk.legRight); expect(walk.legLeft).not.toBe(0);
     expect(walk.gait).not.toBe(dash.gait); expect(dash.scarfX).toBeGreaterThan(.45);
   });
-  it('keeps a stable two-hand carry target during walking and dashing', () => {
+  it('mantiene un estable un dos manos llevar objetivo durante caminar y arrancando', () => {
     const held = { kind: 'plate', parts: [] } as const;
     const one = sampleChefPose({ ...idle, held: { ...held, parts: [] }, motion: walking });
     const two = sampleChefPose({ ...idle, held: { ...held, parts: [] }, motion: dashing, time: 8 });
     expect(one.right).toEqual(two.right); expect(one.left).toEqual(two.left);
     expect(one.right[0]).toBe(-one.left[0]);
   });
-  it('is deterministic at a paused simulation time', () => {
+  it('es determinista en un en pausa simulación tiempo', () => {
     const input = { ...idle, action: 'wash' as const, motion: walking, time: 3.42 };
     expect(sampleChefPose(input)).toEqual(sampleChefPose(input));
   });
-  it('removes secondary motion live without removing recognizable action poses', () => {
+  it('elimina secundario movimiento en vivo sin quitar reconocible acción sitúun', () => {
     const a = sampleChefPose({ ...idle, time: 1, reduced: true, motion: dashing, action: 'celebrate' });
     const b = sampleChefPose({ ...idle, time: 7.3, reduced: true, motion: dashing, action: 'celebrate' });
     expect(a).toEqual(b); expect(a.right[1]).toBeGreaterThan(1.5);
     expect([a.gait, a.hatZ, a.earZ, a.tailY, a.scarfX]).toEqual([0, 0, 0, 0, 0]);
   });
-  it('looks down at work without replacing walking or hand controls', () => {
+  it('parece abajo en trabajo sin reemplazando caminar o mano controles', () => {
     expect(sampleChefPose({ ...idle, action: 'chop' }).headX).toBeGreaterThan(0);
     expect(sampleChefPose({ ...idle, action: 'wash' }).headX).toBeGreaterThan(0);
   });
 });
 
-describe('two-bone arm solving', () => {
+describe('de dos huesos brazo resolver', () => {
   it.each<JointPoint>([[0, 1.7, 1], [-.5, .7, .1], [0, 2, 1.6], [-.35, 1.015, 0]])('keeps elbow finite for target %j', (x, y, z) => {
     const shoulder: JointPoint = [-.35, 1.015, 0], hand: JointPoint = [x, y, z];
     const elbow = solveChefElbow(shoulder, hand, -1);
     expect(elbow.every(Number.isFinite)).toBe(true);
     expect(new THREE.Vector3(...elbow).distanceTo(new THREE.Vector3(...shoulder))).toBeCloseTo(new THREE.Vector3(...elbow).distanceTo(new THREE.Vector3(...hand)), 3);
   });
-  it('bends elbows outward, with mirrored independent arms', () => {
+  it('dobla codos hacia fuera, con simétrico independiente brazos', () => {
     const left = solveChefElbow([-.35, 1.015, 0], [-.5, .7, .1], -1);
     const right = solveChefElbow([.35, 1.015, 0], [.5, .7, .1], 1);
     expect(left[0]).toBeLessThan(-.35); expect(right[0]).toBeGreaterThan(.35);
@@ -52,7 +52,7 @@ describe('two-bone arm solving', () => {
   });
 });
 
-describe('self-contained animal geometry', () => {
+describe('autocontenido animal geometríun', () => {
   it.each([0, 1])('constructs chef %i without clips, textures, or skeleton downloads', id => {
     const rig = createChefRig(id);
     try {
@@ -71,9 +71,9 @@ describe('self-contained animal geometry', () => {
       expect(triangles).toBeLessThan(90000);
     } finally { rig.dispose(); }
   });
-  it('does not share mutable joints or resources between the two players', () => {
-    const first = createChefRig(0), second = createChefRig(1);
-    try { first.arms[0].hand.position.x = 3; expect(second.arms[0].hand.position.x).toBe(0); expect(first.head).not.toBe(second.head); }
-    finally { first.dispose(); second.dispose(); }
+  it('hace ningún comparte mutable articulaciones o recursos entre el dos jugadores', () => {
+    const primera = createChefRig(0), segunda = createChefRig(1);
+    try { primera.arms[0].hand.position.x = 3; expect(segunda.arms[0].hand.position.x).toBe(0); expect(primera.head).not.toBe(segunda.head); }
+    finally { primera.dispose(); segunda.dispose(); }
   });
 });
