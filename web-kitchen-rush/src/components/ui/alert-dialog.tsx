@@ -86,14 +86,14 @@ const AlertDialogCancel = ({
   ref,
   className,
   ...props
-}: React.ComponentPropsWithRef<typeof AlertDialogPrimitive.Cancelar>) => (
-  <AlertDialogPrimitive.Cancelar
+}: React.ComponentPropsWithRef<typeof AlertDialogPrimitive.Cancel>) => (
+  <AlertDialogPrimitive.Cancel
     ref={ref}
     className={cn(buttonVariants({ variant: "outline" }), "mt-2 sm:mt-0", className)}
     {...props}
   />
 );
-AlertDialogCancel.displayName = AlertDialogPrimitive.Cancelar.displayName;
+AlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName;
 
 export {
   AlertDialog,

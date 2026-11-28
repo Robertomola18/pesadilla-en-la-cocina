@@ -12,7 +12,7 @@ export function paintBulletin(ctx: CanvasRenderingContext2D, data: BulletinReado
   };
   ctx.fillStyle = '#F2B743'; ctx.beginPath(); ctx.arc(51, 51, 10, 0, Math.PI * 2); ctx.fill();
   text('NEIGHBORHOOD LIVE', 77, 61, 29);
-  ctx.textAlign = 'right'; ctx.fillStyle = '#F2B743'; ctx.font = '800 25px Nunito, sans-serif'; ctx.fillText(`DAY ${data.day}`, 978, 61, 230);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#F2B743'; ctx.font = '800 25px Nunito, sans-serif'; ctx.fillText(`JORNADA ${data.day}`, 978, 61, 230);
   text(data.name, 48, 156, 38, '#FFF2D7', true);
   text(data.status, 50, 204, 25, '#F2B743');
   ctx.fillStyle = '#FFF2D7'; ctx.fillRect(48, 242, 250, 247);
@@ -27,6 +27,6 @@ export function paintBulletin(ctx: CanvasRenderingContext2D, data: BulletinReado
   lines.slice(0, 2).forEach((value, i) => text(value, 334, 357 + i * 64, 53, '#FFF2D7', true, 636));
   text(notice.detail, 337, 470, 22, '#FFF2D7', false, 635);
   ctx.fillStyle = '#3B9C98'; ctx.fillRect(48, 530, 928, 2);
-  text('GOOD FOOD. GREAT COMPANY.', 48, 587, 23, '#FFF2D7');
+  text('BUENA COMIDA. GRAN COMPAÑÍA.', 48, 587, 23, '#FFF2D7');
   for (let i = 0; i < data.notices.length; i++) { ctx.fillStyle = i === page ? '#F2B743' : '#3B9C98'; ctx.beginPath(); ctx.arc(974 - (data.notices.length - 1 - i) * 25, 578, 5, 0, Math.PI * 2); ctx.fill(); }
 }

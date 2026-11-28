@@ -51,7 +51,7 @@ export function Briefing({ state, go, start }: ScreenProps) {
       <section className={cn('grid gap-4',state.mode === 'coop' ? 'md:grid-cols-2' : 'md:grid-cols-[1.1fr_1fr]')} aria-label="Controles del cocinero">
         <ControlCard player={1}/>{state.mode==='coop' ? <ControlCard player={2}/> : <div className="paper flex flex-col justify-center gap-3 p-6"><div className="flex items-center gap-3"><Sparkles className="text-[#bd8b29]"/><h2 className="text-2xl">Encuentra tu ritmo</h2></div><p className="font-bold text-ink/70">Empieza con una ensalada. Coloca los ingredientes en una encimera, trae un plato limpio y júntalos con E.</p><p className="text-sm text-ink/65">La carne se hace sola en la parrilla. ¡No la olvides mientras cortas!</p></div>}
       </section>
-      <section className="grid gap-4 md:grid-cols-2" aria-label="Recipes">
+      <section className="grid gap-4 md:grid-cols-2" aria-label="Recetas">
         {(['salad','burger'] as const).map(recipe=><div className="paper flex items-center gap-2 p-5" key={recipe}><DishArt recipe={recipe} className="h-28 w-32 shrink-0"/><div><h2 className="text-2xl">{RECIPES[recipe].name}</h2><RecipeIngredients recipe={recipe} className="my-2"/><p className="flex items-center gap-1 font-display text-sm">{recipe==='salad'?'Cortar':'Parrilla'}<ArrowRight className="size-4"/>Emplatar<ArrowRight className="size-4"/>Servir</p></div></div>)}
       </section>
       <div className="flex flex-wrap items-center justify-center gap-4 pt-2"><button className="game-button game-button-primary min-w-64 py-4 text-3xl" onClick={()=>start(false)}><Play className="fill-current"/>Empezar turno</button><button className="game-button py-4 text-xl" onClick={()=>start(true)}><ChefHat/>Practicar primero</button></div>

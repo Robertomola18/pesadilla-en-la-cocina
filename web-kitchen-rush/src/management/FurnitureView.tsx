@@ -36,7 +36,7 @@ export function RestaurantSign({ name }: { name: string }) {
     const ctx = canvas.getContext('2d')!; ctx.fillStyle = '#224F4A'; ctx.fillRect(0, 0, 1024, 256);
     ctx.strokeStyle = '#F2B743'; ctx.lineWidth = 4; ctx.strokeRect(15, 15, 994, 226); ctx.fillStyle = '#FFF2D7'; ctx.textAlign = 'center';
     ctx.font = `600 ${name.length > 20 ? 49 : 64}px Fredoka, sans-serif`; ctx.fillText(name.toUpperCase(), 512, 116);
-    ctx.font = '600 24px Nunito, sans-serif'; ctx.fillStyle = '#F2B743'; ctx.fillText('GOOD FOOD. GREAT COMPANY.', 512, 181);
+    ctx.font = '600 24px Nunito, sans-serif'; ctx.fillStyle = '#F2B743'; ctx.fillText('BUENA COMIDA. GRAN COMPAÑÍA.', 512, 181);
     const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; return map;
   }, [name]);
   useEffect(() => () => texture.dispose(), [texture]);

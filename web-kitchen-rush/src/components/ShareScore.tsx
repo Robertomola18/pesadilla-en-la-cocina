@@ -46,7 +46,7 @@ function ScorecardPreview({ result }: { result: Results }) {
     try {
       // The File is already prepared: call directly inside the click to retain user activation.
       await navigator.share({ files: [card.file], title: details.title, text: details.text });
-      if (alive.current) setMessage('Scorecard shared. Nicely served!');
+      if (alive.current) setMessage('Resumen compartido. ¡Bien servido!');
     } catch (error: unknown) {
       if (alive.current) setMessage(error instanceof Error && error.name === 'AbortError'
         ? 'Uso compartido cancelado. Tu resumen sigue listo.'

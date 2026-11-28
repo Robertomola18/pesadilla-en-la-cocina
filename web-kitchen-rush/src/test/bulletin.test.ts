@@ -10,7 +10,7 @@ describe('veraz calle tablón', () => {
   it('empieza vacío con un con honestidad próximo apertura, ningún inventado asistencia', () => {
     const s = createRestaurant(), data = readBulletin(s, false);
     expect(data.guests).toBe(0); expect(data.seated).toBe(0); expect(data.status).toBe('BEFORE SERVICIO');
-    expect(data.notices[0].title).toBe('Grand opening'); expect(data.notices[0].detail).toContain('when you are ready');
+    expect(data.notices[0].title).toBe('Gran apertura'); expect(data.notices[0].detail).toContain('cuando quieras');
     expect(data.notices.map(n => n.id)).toEqual(['opening', 'salad', 'burger']);
   });
   it('cuenta real restaurante clientes en cada ciclo de vida fase, ningún acumulado servido o capacidad', () => {
@@ -34,9 +34,9 @@ describe('veraz calle tablón', () => {
   it('prioriza cierre y informe sobre apertura y mantiene pausa explícito', () => {
     const s = createRestaurant(); s.phase = 'service'; expect(readBulletin(s, false).status).toBe('OPEN NOW');
     expect(readBulletin(s, true).status).toBe('EN PAUSA'); s.elapsed = DAY_LENGTH;
-    expect(readBulletin(s, false).status).toBe('LAST ORDERS'); expect(readBulletin(s, true).notices[0].id).toBe('closing');
+    expect(readBulletin(s, false).status).toBe('Últimas rondas'); expect(readBulletin(s, true).notices[0].id).toBe('closing');
     s.phase = 'report'; s.totals.served = 7;
-    expect(readBulletin(s, true).status).toBe('CLOSED'); expect(readBulletin(s, true).notices[0].detail).toBe('7 guests served this service.');
+    expect(readBulletin(s, true).status).toBe('CERRADO'); expect(readBulletin(s, true).notices[0].detail).toBe('7 clientes servidos en este servicio.');
   });
   it('lee real servicio, reinicio y guardado estado sin modificar simulación o esquema', () => {
     let raw = ''; const storage = { getItem: () => raw || null, setItem: (_key: string, value: string) => { raw = value; } };

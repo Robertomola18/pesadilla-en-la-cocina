@@ -56,7 +56,7 @@ function RevenueComparison({ week }: { week: RevenueWeek }) {
   if (!comparison) return <p data-testid="revenue-comparison" className="mt-2 min-h-8 text-[11px] leading-4 text-ink/60">{week.number === 1 ? 'Tu primera semana marca la referencia.' : 'No hay suficientes jornadas guardadas para comparar.'}</p>;
   const { difference, percent, days } = comparison;
   const Icon = difference > 0 ? ArrowUpRight : difference < 0 ? ArrowDownRight : Minus;
-  const percentLabel = percent === null ? 'from $0' : `${percent > 0 ? '+' : ''}${percent.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
+  const percentLabel = percent === null ? 'desde $0' : `${percent > 0 ? '+' : ''}${percent.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
   return <div data-testid="revenue-comparison" className={cn('mt-2 flex min-h-8 items-start gap-1.5 text-[11px] leading-4', difference < 0 ? 'text-tomato' : 'text-teal')}>
     <Icon size={16} className="shrink-0" aria-hidden="true" />
     <p><span className="font-extrabold">{difference > 0 ? '+' : ''}{money(difference)} · {percentLabel}</span><br />{days === 7 ? 'frente a la semana anterior completa' : `vs. primera ${days} ${days === 1 ? 'day' : 'days'} of the previous week`}</p>

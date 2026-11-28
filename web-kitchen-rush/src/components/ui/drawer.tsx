@@ -12,7 +12,7 @@ const DrawerTrigger = DrawerPrimitive.Trigger;
 
 const DrawerPortal = DrawerPrimitive.Portal;
 
-const DrawerClose = DrawerPrimitive.Cerrar;
+const DrawerClose = DrawerPrimitive.Close;
 
 const DrawerOverlay = ({ ref, className, ...props }: React.ComponentPropsWithRef<typeof DrawerPrimitive.Overlay>) => (
   <DrawerPrimitive.Overlay ref={ref} className={cn("fixed inset-0 z-50 bg-black/80", className)} {...props} />

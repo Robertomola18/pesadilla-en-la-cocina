@@ -69,7 +69,7 @@ it('mantiene cada navegación control y todo arriba métricas dentro un 320px te
 });
 it('renombra con validación y requiere explícito confirmación antes reinicio', async () => {
   const screen = await render(<><ManagementGame /><Toaster /></>);
-  await screen.getByRole('button', { name: 'Restaurant settings' }).click();
+  await screen.getByRole('button', { name: 'Ajustes del restaurante' }).click();
   await screen.getByLabelText('Nombre del restaurante').fill('Enebro & Friends');
   await screen.getByRole('button', { name: 'Guardar', exact: true }).click(); expect(restaurant.state.name).toBe('Enebro & Friends');
   await screen.getByRole('button', { name: 'Empezar un restaurante nuevo', exact: true }).click();
@@ -100,7 +100,7 @@ it.each([320, 1280])('offers session-only weather controls without changing the 
   await page.viewport(width, 800);
   const screen = await render(<ManagementGame />);
   const before = JSON.stringify(restaurant.state);
-  await screen.getByRole('button', { name: 'Restaurant settings' }).click();
+  await screen.getByRole('button', { name: 'Ajustes del restaurante' }).click();
   await expect.element(screen.getByRole('radio', { name: 'Ciclo automático' })).toBeChecked();
   for (const [label, value] of [['Lluvia ligera', 'rain'], ['Sol brillante', 'sun'], ['Hora dorada', 'sunset'], ['Ciclo automático', 'auto']]) {
     await screen.getByRole('radio', { name: label }).click();
@@ -117,7 +117,7 @@ it.each([320, 1280])('offers session-only weather controls without changing the 
 it('mantiene servicio en marcha cuando manualmente eligiendo tiempo en ajustes', async () => {
   const screen = await render(<ManagementGame />);
   await screen.getByRole('button', { name: /Abrir restaurante/ }).click();
-  await screen.getByRole('button', { name: 'Restaurant settings' }).click();
+  await screen.getByRole('button', { name: 'Ajustes del restaurante' }).click();
   expect(restaurant.paused).toBe(false);
   await screen.getByRole('radio', { name: 'Lluvia ligera' }).click();
   await userEvent.keyboard('{Escape}');
@@ -129,7 +129,7 @@ it.each([320, 1280])('offers independent traffic audio without changing saves or
   await page.viewport(width, 800);
   const screen = await render(<ManagementGame />);
   await screen.getByRole('button', { name: /Abrir restaurante/ }).click();
-  await screen.getByRole('button', { name: 'Restaurant settings' }).click();
+  await screen.getByRole('button', { name: 'Ajustes del restaurante' }).click();
   const soundtrack = restaurant.state.music, before = JSON.stringify(restaurant.state), toggle = screen.getByRole('switch', { name: 'Tráfico de la ciudad', exact: true });
   await expect.element(toggle).toBeChecked(); await toggle.click();
   await expect.element(toggle).not.toBeChecked();

@@ -99,7 +99,7 @@ test('comparte el preparado png y cooperativo leyenda individual tras un explíc
   expect(payload[0].text).toBe(scorecardDetails(result).text);
   await expect.element(page.getByRole('button', { name: 'Sharing…' })).toBeDisabled();
   resolveShare?.();
-  await expect.element(page.getByRole('status')).toHaveTextContent('Scorecard shared. Nicely served!');
+  await expect.element(page.getByRole('status')).toHaveTextContent('Resumen compartido. ¡Bien servido!');
 });
 
 test('cancelando nativo comparte preserva el vista previa y descarga', async () => {

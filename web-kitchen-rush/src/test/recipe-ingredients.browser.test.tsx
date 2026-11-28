@@ -41,7 +41,7 @@ test('en vivo pedidos reemplazar texto recetas mientras preservando plato arte y
 test('preparación usa el mismo ingrediente iconos sin quitar cocción instrucciones', async () => {
   const game = new KitchenEngine();
   const screen = await render(<Briefing state={game.state} go={() => {}} start={() => {}} />);
-  const recipes = screen.getByRole('region', { name: 'Recipes' });
+  const recipes = screen.getByRole('region', { name: 'Recetas' });
   for (const recipe of ['salad', 'burger'] as const) {
     expect(recipes.getByRole('list', { name: `${RECIPES[recipe].name} ingredients` }).getByRole('img').all()).toHaveLength(expected[recipe].length);
   }

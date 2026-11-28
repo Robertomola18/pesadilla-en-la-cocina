@@ -12,7 +12,7 @@ it('abre un accesible en vivo lectura, actualiza sin pausar, y reinicia limpiame
   await screen.getByRole('button', { name: 'Leer el tablón de la calle' }).click();
   const dialog = page.getByRole('dialog', { name: 'Tablón de la calle' });
   await expect.element(dialog).toBeVisible(); await expect.element(page.getByTestId('bulletin-count')).toHaveTextContent('0');
-  await expect.element(page.getByText('Grand opening', { exact: true })).toBeVisible();
+  await expect.element(page.getByText('Gran apertura', { exact: true })).toBeVisible();
   engine.open(); for (let i = 0; i < 350; i++) engine.update(.1);
   await expect.element(page.getByTestId('bulletin-count')).toHaveTextContent(String(engine.state.guests.length)); expect(engine.paused).toBe(false);
   engine.pause(true); await expect.element(page.getByText(/Pequeña azotea · paused/)).toBeVisible();
