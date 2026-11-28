@@ -20,9 +20,12 @@ export function sampleStreet(loop: CityLoop, distance: number, direction: 1 | -1
   else if ((d -= arc) < h) line(right, back + r, 0, 1);
   else if ((d -= h) < arc) turn(right - r, front - r, 0);
   else if ((d -= arc) < w) line(right - r, front, -1, 0);
-  else if ((d -= w) < arc) turn(left + r, front - r, Math.PI / 2);
-  else if ((d -= arc) < h) line(left, front - r, 0, -1);
-  else { d -= h; turn(left + r, back + r, Math.PI); }
+  else {
+    d -= w;
+    if (d < arc) turn(left + r, front - r, Math.PI / 2);
+    else if ((d -= arc) < h) line(left, front - r, 0, -1);
+    else { d -= h; turn(left + r, back + r, Math.PI); }
+  }
   return out;
 }
 /** Ambient traffic never advances the restaurant clock or creates paying guests. */
