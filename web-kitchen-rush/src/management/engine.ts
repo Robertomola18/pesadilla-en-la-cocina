@@ -411,4 +411,3 @@ function browserStorage(): StorageAdapter | undefined {
   return adapter;
 }
 export const restaurant = new RestaurantEngine(browserStorage());
-export const restaurant = new RestaurantEngine(browserStorage());
