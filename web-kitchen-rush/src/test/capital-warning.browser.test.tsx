@@ -26,7 +26,7 @@ it.each([[320, 568], [390, 844], [768, 800], [1280, 800]])('keeps the red alert,
   expect(screen.getByTestId('restaurant-scene').element().getBoundingClientRect().top).toBeGreaterThanOrEqual(bounds.bottom);
   reachable(alert.getByRole('button', { name: 'Cerrar por obras' }).element());
   reachable(screen.getByRole('button', { name: 'Pausar servicio' }).element());
-  for (const tab of ['Build', 'Team', 'Carta', 'Ledger']) {
+  for (const tab of ['Construir', 'Equipo', 'Carta', 'Libro mayor']) {
     await screen.getByRole('button', { name: tab, exact: true }).click();
     const panel = screen.getByRole('complementary').element(), box = panel.getBoundingClientRect();
     expect(box.top).toBeGreaterThanOrEqual(bounds.bottom);
@@ -44,10 +44,10 @@ it('aparece en un en vivo efectivo caída, actualiza real números sin repitiend
   restaurant.open(); const screen = await render(<ManagementGame />);
   await expect.element(screen.getByTestId('capital-warning')).not.toBeInTheDocument();
   restaurant.state.cash = 110; restaurant.notify();
-  await expect.element(screen.getByTestId('capital-warning-balance')).toHaveTextContent('Cash $110 · Gastos de cierre $90');
+  await expect.element(screen.getByTestId('capital-warning-balance')).toHaveTextContent('Efectivo $110 · Gastos de cierre $90');
   const text = screen.getByRole('alert').element().textContent;
   restaurant.state.cash = 100; restaurant.notify();
-  await expect.element(screen.getByTestId('capital-warning-balance')).toHaveTextContent('Cash $100');
+  await expect.element(screen.getByTestId('capital-warning-balance')).toHaveTextContent('Efectivo $100');
   expect(screen.getByRole('alert').element().textContent).toBe(text);
   const clock = restaurant.state.clock; restaurant.update(.1); expect(restaurant.state.clock).toBeGreaterThan(clock);
   restaurant.state.cash = 121; restaurant.notify(); await expect.element(screen.getByTestId('capital-warning')).not.toBeInTheDocument();
@@ -91,6 +91,6 @@ it('muestra el real cerrado aviso tras sin conexión reproducción, en lugar de 
   const screen = await render(<ManagementGame />);
   await expect.element(screen.getByTestId('capital-warning')).not.toBeInTheDocument();
   restaurant.catchingUp = false; restaurant.closeEarly(); restaurant.update(.1);
-  await expect.element(screen.getByTestId('capital-warning-balance')).toHaveTextContent('Cash -$90 · Gastos del día $90');
+  await expect.element(screen.getByTestId('capital-warning-balance')).toHaveTextContent('Efectivo -$90 · Gastos del día $90');
   expect(restaurant.state.phase).toBe('planning');
 });

@@ -6,7 +6,7 @@ import { engine } from '@/game/engine';
 import { DEFAULT_OUTFIT, type ChefOutfit } from '@/game/chef-outfit';
 
 // Real WebGL colors and resource lifetime are covered by the wardrobe scene verifier.
-vi.mock('@/scene/ChefPreview', () => ({ ChefPreview: ({ id, outfit }: { id: number; outfit: ChefOutfit }) => <p>Preview {id + 1}: {outfit.hat} / {outfit.apron}</p> }));
+vi.mock('@/scene/ChefVista previa', () => ({ ChefVista previa: ({ id, outfit }: { id: number; outfit: ChefOutfit }) => <p>Vista previa {id + 1}: {outfit.hat} / {outfit.apron}</p> }));
 beforeEach(() => { engine.setPhase('menu'); engine.resetOutfit(0); engine.resetOutfit(1); });
 afterEach(() => { vi.restoreAllMocks(); localStorage.removeItem('kitchen-rush-outfits-v1'); });
 
@@ -35,11 +35,11 @@ test('jugador cambiar, inmediato vista previa, reinicio, cerrar/reabrir y foco r
   const screen = await render(<ChefWardrobe />); const trigger = screen.getByRole('button', { name: 'Tus cocineros' }); await trigger.click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radiogroup', { name: 'Color del gorro' }).getByRole('radio', { name: 'Gold', exact: true }).click();
-  await expect.element(dialog.getByText('Preview 1: gold / cream')).toBeVisible();
+  await expect.element(dialog.getByText('Vista previa 1: gold / cream')).toBeVisible();
   await dialog.getByRole('radio', { name: 'Chef 2 Ratón' }).click();
   await dialog.getByRole('radiogroup', { name: 'Color del delantal' }).getByRole('radio', { name: 'Dusk', exact: true }).click();
-  await expect.element(dialog.getByText('Preview 2: cream / dusk')).toBeVisible();
-  await dialog.getByRole('button', { name: 'Reset Chef 2 colors' }).click();
+  await expect.element(dialog.getByText('Vista previa 2: cream / dusk')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Restablecer colores del cocinero 2' }).click();
   expect(engine.state.outfits).toEqual([{ hat: 'gold', apron: 'cream' }, DEFAULT_OUTFIT]);
   await dialog.getByRole('button', { name: 'Hecho', exact: true }).click(); await expect.element(trigger).toHaveFocus();
   await trigger.click(); await dialog.getByRole('radio', { name: 'Cocinero 1 Cocodrilo' }).click();
@@ -51,8 +51,8 @@ test('almacenamiento fallos mantener el selección y mostrar un veraz individual
   const save = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radiogroup', { name: 'Color del gorro' }).getByRole('radio', { name: 'Apricot', exact: true }).click();
-  expect(engine.state.outfits[0].hat).toBe('apricot'); await expect.element(dialog.getByRole('status')).toHaveTextContent('Browser storage is unavailable');
-  save.mockRestore(); await dialog.getByRole('button', { name: 'Reset Cocinero 1 colors' }).click();
-  await expect.element(dialog.getByRole('status')).toHaveTextContent('Colors save on this browser');
+  expect(engine.state.outfits[0].hat).toBe('apricot'); await expect.element(dialog.getByRole('status')).toHaveTextContent('El navegador no permite guardar');
+  save.mockRestore(); await dialog.getByRole('button', { name: 'Restablecer colores del cocinero 1' }).click();
+  await expect.element(dialog.getByRole('status')).toHaveTextContent('Los colores se guardan en este navegador.');
   await dialog.getByRole('button', { name: 'Hecho', exact: true }).click();
 });

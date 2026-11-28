@@ -9,7 +9,7 @@ const icons = { special: Star, salad: Leaf, burger: Flame, served: Users, quick:
 /** Read-only challenge board: real service credits rewards automatically, including offline. */
 export function DailyChallenges({ challenges, day, archived = false, pendingUntilTomorrow = false }: { challenges: readonly DailyChallenge[]; day: number; archived?: boolean; pendingUntilTomorrow?: boolean }) {
   const bonus = challengeBonus(challenges), done = challenges.filter(c => c.rewarded).length;
-  return <section aria-label={`Day ${day} challenges`} className="mb-5 rounded-2xl border border-gold/50 bg-gold/10 p-3">
+  return <section aria-label={`Desafíos de la jornada ${day}`} className="mb-5 rounded-2xl border border-gold/50 bg-gold/10 p-3">
     <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-teal"><Target size={15} />Desafíos diarios</span><span className="rounded-full bg-paper px-2 py-1 text-[10px] font-extrabold">Jornada {day}</span></div>
     <h3 className="mt-2 text-xl">{archived ? 'Las pequeñas victorias del día' : 'Un poco más de ambición'}</h3>
     {!challenges.length ? <p className="mt-2 text-xs leading-relaxed text-ink/65">{pendingUntilTomorrow ? 'Tu servicio guardado ya está en marcha. Tres desafíos nuevos empezarán mañana; el progreso de hoy no cambia.' : 'Abre el restaurante para descubrir 3 desafíos aleatorios, elegidos según tu carta. Las recompensas se añaden automáticamente al completarlos.'}</p> : <>
@@ -20,11 +20,11 @@ export function DailyChallenges({ challenges, day, archived = false, pendingUnti
         return <li key={`${challenge.day}-${challenge.kind}`} className={cn('rounded-xl border p-3', challenge.rewarded ? 'border-teal/20 bg-teal/5' : 'border-ink/10 bg-paper/80')}>
           <div className="flex items-start gap-2"><span className={cn('grid size-8 shrink-0 place-items-center rounded-lg', challenge.rewarded ? 'bg-teal text-paper' : 'bg-gold/25 text-ink')}>{challenge.rewarded ? <Check size={17} /> : <Icon size={17} />}</span><div className="min-w-0 flex-1"><h4 className="text-sm font-extrabold">{challengeTitles[challenge.kind]}</h4><p className="mt-0.5 text-[11px] leading-relaxed text-ink/65">{objective}</p></div></div>
           <progress aria-label={objective} value={challenge.progress} max={challenge.target} className="mt-3 h-1.5" />
-          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] font-extrabold"><span className="tabular-nums text-ink/60">{currency ? money(challenge.progress) : challenge.progress} / {currency ? money(challenge.target) : challenge.target}</span><span className={challenge.rewarded ? 'text-teal' : 'text-ink/70'}>{challenge.rewarded ? `Paid +${money(challenge.reward)}` : archived ? 'Caducado' : `Reward +${money(challenge.reward)}`}</span></div>
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] font-extrabold"><span className="tabular-nums text-ink/60">{currency ? money(challenge.progress) : challenge.progress} / {currency ? money(challenge.target) : challenge.target}</span><span className={challenge.rewarded ? 'text-teal' : 'text-ink/70'}>{challenge.rewarded ? `Pagado +${money(challenge.reward)}` : archived ? 'Caducado' : `Recompensa +${money(challenge.reward)}`}</span></div>
         </li>;
       })}</ul>
-      <p role={archived ? undefined : 'status'} aria-live={archived ? undefined : 'polite'} className="mt-3 flex flex-wrap justify-between gap-1 text-xs font-extrabold text-teal"><span>{done}/3 completed</span><span>{money(bonus)} bonus paid</span></p>
-      {!archived && <p className="mt-2 text-[10px] leading-relaxed text-ink/65"><Star className="mr-1 inline size-3 fill-gold text-ink" aria-hidden="true" />Gold-star guests are special customers. Only paid meals count. New challenges arrive next service day; progress does not carry over.</p>}
+      <p role={archived ? undefined : 'status'} aria-live={archived ? undefined : 'polite'} className="mt-3 flex flex-wrap justify-between gap-1 text-xs font-extrabold text-teal"><span>{done}/3 completados</span><span>{money(bonus)} en bonificaciones pagadas</span></p>
+      {!archived && <p className="mt-2 text-[10px] leading-relaxed text-ink/65"><Star className="mr-1 inline size-3 fill-gold text-ink" aria-hidden="true" />Los clientes estrella son clientes especiales. Solo cuentan las comidas pagadas. Los nuevos desafíos llegan en la siguiente jornada; el progreso no se acumula.</p>}
     </>}
   </section>;
 }

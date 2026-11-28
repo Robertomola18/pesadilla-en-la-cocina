@@ -3,7 +3,7 @@ import { neighborhoodBounds } from './park-motion';
 import type { CityBuilding } from './city-lighting';
 
 export type CityDistrict = 'city' | 'rooftop' | 'market' | 'gardens';
-export const CITY_DISTRICTS: { id: CityDistrict; label: string }[] = [{ id: 'city', label: 'Whole city' }, { id: 'rooftop', label: 'Rooftop' }, { id: 'market', label: 'Market' }, { id: 'gardens', label: 'Gardens' }];
+export const CITY_DISTRICTS: { id: CityDistrict; label: string }[] = [{ id: 'city', label: 'Toda la ciudad' }, { id: 'rooftop', label: 'Azotea' }, { id: 'market', label: 'Mercado' }, { id: 'gardens', label: 'Jardines' }];
 /** Outer streets never change the original traffic circuit or restaurant coordinates. */
 export function outerRoads(columns: number) { return { left: -24, right: columns * CELL + 24, back: -27, front: 35 }; }
 /** Actual bounds for each camera destination, including the tallest roof. */

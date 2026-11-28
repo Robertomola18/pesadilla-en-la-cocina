@@ -38,7 +38,7 @@ test('arrancada medidores muestra listo, impulsos, recharge, y en pausa simulaci
   const game = new KitchenEngine(); game.start(true);
   const chef = game.state.chefs[0];
   const screen = await render(<DashStatus chef={chef} paused={false} />);
-  const meter = screen.getByRole('progressbar', { name: 'Cocinero 1 dash recharge' });
+  const meter = screen.getByRole('progressbar', { name: 'Cocinero 1 recarga de arrancada' });
   await expect.element(screen.getByText('ARRANCADA LISTA')).toBeVisible();
   await expect.element(screen.getByText('SPACE')).toBeVisible();
   await expect.element(meter).toHaveAttribute('value', '3');

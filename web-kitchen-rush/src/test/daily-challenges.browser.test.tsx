@@ -16,10 +16,10 @@ afterEach(() => { vi.restoreAllMocks(); });
 it.each([320, 390, 1280])('opens daily challenges at %spx without overflow or pausing service', async width => {
   await page.viewport(width, 800); const screen = await render(<ManagementGame />);
   await screen.getByRole('button', { name: 'Ver desafíos diarios' }).click();
-  await expect.element(screen.getByRole('region', { name: 'Day 1 challenges' })).toHaveTextContent('Open the restaurant');
-  await screen.getByRole('button', { name: /Open restaurant/ }).click();
+  await expect.element(screen.getByRole('region', { name: 'Desafíos de la jornada 1' })).toHaveTextContent('Abre el restaurante');
+  await screen.getByRole('button', { name: /Abrir restaurante/ }).click();
   await screen.getByRole('button', { name: 'Ver desafíos diarios' }).click();
-  const board = screen.getByRole('region', { name: 'Day 1 challenges' });
+  const board = screen.getByRole('region', { name: 'Desafíos de la jornada 1' });
   for (const c of restaurant.state.dailyChallenges) {
     const progress = board.getByRole('progressbar', { name: challengeObjective(c) });
     expect(progress.element().getAttribute('max')).toBe(String(c.target));
@@ -41,23 +41,23 @@ it('muestra obtenido pagos y archiva progreso sin un recoger acción o pagando d
   ];
   for (let i = 0; i < 800 && !restaurant.state.lifetimeChallengeBonus; i++) restaurant.update(.1);
   await screen.getByRole('button', { name: 'Ver desafíos diarios' }).click();
-  const board = screen.getByRole('region', { name: 'Day 1 challenges' });
-  await expect.element(board).toHaveTextContent('Paid +$50'); await expect.element(board).toHaveTextContent('1/3 completed');
+  const board = screen.getByRole('region', { name: 'Desafíos de la jornada 1' });
+  await expect.element(board).toHaveTextContent('Pagado +$50'); await expect.element(board).toHaveTextContent('1/3 completados');
   await expect.element(board.getByRole('button')).not.toBeInTheDocument();
   await screen.getByRole('button', { name: 'Cerrar panel' }).click();
   for (let i = 0; i < 2600 && restaurant.state.day === 1; i++) restaurant.update(.1);
   const before = restaurant.state.cash;
-  await screen.getByRole('button', { name: 'Read latest report: Day 1' }).click();
+  await screen.getByRole('button', { name: 'Leer último informe: jornada 1' }).click();
   await expect.element(screen.getByTestId('report-challenge-bonus')).toHaveTextContent('+$50');
-  await expect.element(screen.getByRole('region', { name: 'Day 1 challenges' })).toHaveTextContent('Caducado');
+  await expect.element(screen.getByRole('region', { name: 'Desafíos de la jornada 1' })).toHaveTextContent('Caducado');
   await screen.getByRole('button', { name: 'Volver al Libro mayor' }).click(); expect(restaurant.state.cash).toBe(before);
-  await expect.element(screen.getByRole('region', { name: 'Day 2 challenges' })).toBeVisible();
+  await expect.element(screen.getByRole('region', { name: 'Desafíos de la jornada 2' })).toBeVisible();
   expect(challengeBonus(restaurant.state.dailyChallenges)).toBe(0);
 });
 it('explica migración cuando un antiguo servicio tiene ningún tablero', async () => {
   restaurant.open(); restaurant.state.dailyChallenges = []; restaurant.state.elapsed = 151;
   const screen = await render(<ManagementGame />); await screen.getByRole('button', { name: 'Ver desafíos diarios' }).click();
-  await expect.element(screen.getByRole('region', { name: 'Day 1 challenges' })).toHaveTextContent('start next service day');
+  await expect.element(screen.getByRole('region', { name: 'Desafíos de la jornada 1' })).toHaveTextContent('empezarán mañana');
 });
 it('usa estático legible completado, caducado y progreso cero estados', async () => {
   const challenges: DailyChallenge[] = [
@@ -67,7 +67,7 @@ it('usa estático legible completado, caducado y progreso cero estados', async (
   ];
   const screen = await render(<DailyChallenges challenges={challenges} day={1} archived />);
   await expect.element(screen.getByRole('progressbar', { name: 'Servir 10 star guests' })).toHaveValue(10);
-  await expect.element(screen.getByText('Paid +$85', { exact: true })).toBeVisible();
+  await expect.element(screen.getByText('Pagado +$85', { exact: true })).toBeVisible();
   await expect.element(screen.getByText('$201 / $350', { exact: true })).toBeVisible();
   expect(screen.container.querySelectorAll('[class*="animate-"]').length).toBe(0);
 });

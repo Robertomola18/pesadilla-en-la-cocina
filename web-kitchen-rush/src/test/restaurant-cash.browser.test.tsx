@@ -16,7 +16,7 @@ it('usa un dólar icono y individual anima real ingresos, con un exacto accesibl
   engine.sell(6);
   await expect.element(screen.getByTestId('cash-income')).toHaveTextContent('+$45');
   await expect.element(screen.getByRole('status')).toHaveTextContent('Mueble vendido: $45 received');
-  await expect.element(screen.getByTestId('cash')).toHaveAttribute('aria-label', 'Cash $1,295');
+  await expect.element(screen.getByTestId('cash')).toHaveAttribute('aria-label', 'Efectivo $1,295');
   await expect.element(screen.getByTestId('cash')).toHaveTextContent('$1,295');
   expect(getComputedStyle(screen.getByTestId('cash-income').element()).pointerEvents).toBe('none');
   engine.reset();

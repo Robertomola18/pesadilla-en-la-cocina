@@ -40,24 +40,24 @@ export function DailyReport({ report, previous, restaurantName, closing, onConti
     >
       <div className="shrink-0 border-b border-dashed border-ink/20 px-5 py-4 sm:px-7">
         <div className="mb-2 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.18em] text-teal"><ReceiptText size={16} aria-hidden="true" />Resumen diario del negocio <span className="ml-auto shrink-0 whitespace-nowrap rounded-full bg-gold/25 px-2 py-1 tracking-normal">Jornada {report.day}</span></div>
-        <DialogTitle className="font-display text-3xl">{closing ? 'Eso es todo.' : `Day ${report.day} resumen`}</DialogTitle>
-        <DialogDescription className="mt-1 break-words text-xs text-ink/65">{restaurantName} · Jornada {report.day} closing receipt</DialogDescription>
+        <DialogTitle className="font-display text-3xl">{closing ? 'Eso es todo.' : `Resumen de la jornada ${report.day}`}</DialogTitle>
+        <DialogDescription className="mt-1 break-words text-xs text-ink/65">{restaurantName} · Recibo de cierre de la jornada {report.day}</DialogDescription>
       </div>
       <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold sm:px-7" role="region" aria-label="Detalles del informe diario" tabIndex={0} data-testid="report-scroll">
         <dl className="grid grid-cols-2 gap-3">
           <div className="min-w-0 rounded-2xl bg-white/50 p-3"><dt className="text-xs font-bold text-ink/65">Ingresos totales</dt><dd data-testid="report-revenue" className="mt-1 break-words font-display text-2xl tabular-nums sm:text-3xl">{money(summary.totalRevenue)}</dd><p className="mt-1 text-[10px] text-ink/60">Ventas de comida + propinas</p></div>
           <div className="min-w-0 rounded-2xl bg-white/50 p-3"><dt className="text-xs font-bold text-ink/65">Costes de personal</dt><dd data-testid="report-labor" className="mt-1 break-words font-display text-2xl tabular-nums sm:text-3xl">{money(report.wages)}</dd><p className="mt-1 text-[10px] text-ink/60">Todas las nóminas</p></div>
           <div className={cn('col-span-2 rounded-2xl p-4', report.profit < 0 ? 'bg-tomato/10' : 'bg-teal text-paper')}>
-            <div className="flex flex-wrap items-center justify-between gap-2"><dt className="font-bold">Beneficio neto</dt><span className={cn('rounded-full px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide', report.profit < 0 ? 'bg-tomato/15 text-tomato' : 'bg-paper/15')}>{report.profit < 0 ? 'Pérdida' : report.profit > 0 ? 'Jornada rentable' : 'Break-even'}</span></div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><dt className="font-bold">Beneficio neto</dt><span className={cn('rounded-full px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide', report.profit < 0 ? 'bg-tomato/15 text-tomato' : 'bg-paper/15')}>{report.profit < 0 ? 'Pérdida' : report.profit > 0 ? 'Jornada rentable' : 'Empate'}</span></div>
             <dd data-testid="report-profit" className={cn('mt-1 break-words font-display text-4xl tabular-nums', report.profit < 0 && 'text-tomato')}>{report.profit > 0 ? '+' : ''}{money(report.profit)}</dd>
             <p className="mt-2 text-xs opacity-80">{summary.margin === null ? 'Sin ventas hoy · margen no disponible' : `${summary.margin.toFixed(1)} % de margen neto`}{report.debtPayment > 0 ? ' · tras devolver el préstamo' : ''}</p>
           </div>
         </dl>
         <div className={cn('my-3 flex items-start gap-2 rounded-xl p-3 text-xs', change === null || change === 0 ? 'bg-ink/5 text-ink/65' : change > 0 ? 'bg-teal/10 text-teal' : 'bg-tomato/10 text-tomato')} data-testid="report-comparison">
           <ChangeIcon size={18} className="shrink-0" aria-hidden="true" />
-          <p>{change === null ? report.day === 1 ? 'Tu primera jornada. Mañana se comparará con hoy.' : 'No hay resúmenes anteriores para comparar.' : change === 0 ? `Beneficio neto is unchanged from Day ${previous!.day}.` : `Beneficio neto is ${money(Math.abs(change))} ${change > 0 ? 'higher' : 'lower'} than Day ${previous!.day}.`}</p>
+          <p>{change === null ? report.day === 1 ? 'Tu primera jornada. Mañana se comparará con hoy.' : 'No hay resúmenes anteriores para comparar.' : change === 0 ? `Beneficio neto sin cambios respecto a la jornada ${previous!.day}.` : `Beneficio neto ${money(Math.abs(change))} ${change > 0 ? 'más alto' : 'más bajo'} que en la jornada ${previous!.day}.`}</p>
         </div>
-        <table className="w-full text-sm" aria-label={`Day ${report.day} income and expenses`}>
+        <table className="w-full text-sm" aria-label={`Ingresos y gastos de la jornada ${report.day}`}>
           <caption className="pb-2 text-left font-display text-lg">Cada euro, contabilizado</caption>
           <thead><tr className="text-[10px] uppercase tracking-wider text-ink/60"><th scope="col" className="pb-2 text-left font-extrabold">Ingresos y gastos</th><th scope="col" className="pb-2 text-right font-extrabold">Importe</th></tr></thead>
           <tbody>{rows.map(row => <tr key={row.label} className={cn('border-t border-ink/10', row.total && 'bg-teal/5')}><th scope="row" className={cn('py-2 pl-2 text-left font-semibold', row.total && 'font-extrabold')}>{row.label}</th><td className="py-2 pr-2 text-right font-extrabold tabular-nums">{money(row.value)}</td></tr>)}</tbody>
@@ -70,7 +70,7 @@ export function DailyReport({ report, previous, restaurantName, closing, onConti
       <div className="shrink-0 border-t border-ink/10 px-5 pb-5 pt-3 sm:px-7">
         <p className="mb-3 text-center text-[11px] text-ink/60">Guardado en el Libro mayor · tu equipo sigue trabajando</p>
         {onInteriors && <button type="button" onClick={onInteriors} className="mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-teal/20 bg-teal/5 px-3 text-sm font-extrabold text-teal hover:bg-teal/10"><ShoppingBag size={17} aria-hidden="true" />Comprar interiores</button>}
-        <button className="game-button game-button-primary min-h-12 w-full text-lg" onClick={closing ? onContinue : onClose}>{closing ? `Plan day ${report.day + 1}` : 'Volver al Libro mayor'}<ArrowRight size={18} aria-hidden="true" /></button>
+        <button className="game-button game-button-primary min-h-12 w-full text-lg" onClick={closing ? onContinue : onClose}>{closing ? `Planificar jornada ${report.day + 1}` : 'Volver al Libro mayor'}<ArrowRight size={18} aria-hidden="true" /></button>
       </div>
     </DialogContent>
   </Dialog>;

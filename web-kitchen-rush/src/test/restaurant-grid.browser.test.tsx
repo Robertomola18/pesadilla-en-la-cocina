@@ -15,7 +15,7 @@ afterEach(async () => { await page.viewport(1280, 800); });
 it('muestra cuadrícula individual mientras construcción, seleccionar o mover y nunca durante servicio', async () => {
   const screen = await render(<ManagementGame />), scene = screen.getByTestId('grid-scene');
   await expect.element(scene).toHaveAttribute('data-building', 'false');
-  await screen.getByRole('button', { name: 'Build', exact: true }).click();
+  await screen.getByRole('button', { name: 'Construir', exact: true }).click();
   await expect.element(scene).toHaveAttribute('data-building', 'true');
   await screen.getByRole('button', { name: 'Cerrar panel' }).click();
   await expect.element(scene).toHaveAttribute('data-building', 'false');
@@ -23,31 +23,31 @@ it('muestra cuadrícula individual mientras construcción, seleccionar o mover y
   await expect.element(scene).toHaveAttribute('data-building', 'true');
   await screen.getByRole('button', { name: 'Move', exact: true }).click();
   await expect.element(screen.getByTestId('placement-grid-readout')).toHaveTextContent('Grid snap · 2 × 2');
-  await expect.element(screen.getByTestId('placement-grid-readout')).toHaveTextContent('Col 2 · Row 5');
+  await expect.element(screen.getByTestId('placement-grid-readout')).toHaveTextContent('Columna 2 · Fila 5');
   await screen.getByRole('button', { name: 'Cancelar colocación' }).click();
   await expect.element(scene).toHaveAttribute('data-building', 'false');
-  await screen.getByRole('button', { name: /Open restaurant/ }).click();
-  await screen.getByRole('button', { name: 'Build', exact: true }).click();
+  await screen.getByRole('button', { name: /Abrir restaurante/ }).click();
+  await screen.getByRole('button', { name: 'Construir', exact: true }).click();
   await expect.element(scene).toHaveAttribute('data-building', 'false');
 });
 
 it('actualiza coordenadas, rotación y ningún cromático validez sin cobrar hasta confirmar', async () => {
   const screen = await render(<ManagementGame />);
-  await screen.getByRole('button', { name: 'Build', exact: true }).click();
+  await screen.getByRole('button', { name: 'Construir', exact: true }).click();
   await screen.getByRole('button', { name: /Bistro tableó/ }).click();
   const readout = screen.getByTestId('placement-grid-readout');
-  await expect.element(readout).toHaveTextContent('Col 1 · Row 8');
+  await expect.element(readout).toHaveTextContent('Columna 1 · Fila 8');
   await expect.element(readout).toHaveTextContent('Cabe aquí');
   await screen.getByRole('button', { name: 'Celda ocupada' }).click();
-  await expect.element(readout).toHaveTextContent('Col 6 · Row 5');
+  await expect.element(readout).toHaveTextContent('Columna 6 · Fila 5');
   await expect.element(readout).toHaveTextContent('Bloqueado');
   await expect.element(screen.getByRole('button', { name: 'Confirmar', exact: true })).toBeDisabled();
   expect(restaurant.state.cash).toBe(1250);
   await screen.getByRole('button', { name: 'Celda libre' }).click();
-  await screen.getByRole('button', { name: 'Move furniture right' }).click();
-  await expect.element(readout).toHaveTextContent('Col 2 · Row 8');
+  await screen.getByRole('button', { name: 'Mover mueble derecha' }).click();
+  await expect.element(readout).toHaveTextContent('Columna 2 · Fila 8');
   await userEvent.keyboard('{ArrowLeft}r');
-  await expect.element(readout).toHaveTextContent('Col 1 · Row 8');
+  await expect.element(readout).toHaveTextContent('Columna 1 · Fila 8');
   await expect.element(screen.getByTestId('grid-scene')).toHaveAttribute('data-rotation', '1');
   await userEvent.keyboard('rrr');
   await screen.getByRole('button', { name: 'Confirmar', exact: true }).click();
@@ -60,7 +60,7 @@ it('actualiza coordenadas, rotación y ningún cromático validez sin cobrar has
 it.each([320, 390, 768])('keeps the grid readout, preview area and placement controls separate at %spx', async width => {
   await page.viewport(width, 740);
   const screen = await render(<ManagementGame />);
-  await screen.getByRole('button', { name: 'Build', exact: true }).click();
+  await screen.getByRole('button', { name: 'Construir', exact: true }).click();
   await screen.getByRole('button', { name: /Bistro tableó/ }).click();
   const region = screen.getByRole('region', { name: 'Colocación de muebles' }).element();
   const rect = region.getBoundingClientRect(), scene = screen.getByTestId('restaurant-scene').element().getBoundingClientRect();

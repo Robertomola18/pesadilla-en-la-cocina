@@ -34,7 +34,7 @@ function PreviewRig({ id, outfit }: { id: number; outfit: ChefOutfit }) {
 
 /** The actual gameplay rig, lit in a static on-demand portrait rather than an illustration. */
 export function ChefPreview({ id, outfit }: { id: number; outfit: ChefOutfit }) {
-  return <div role="img" aria-label={`Chef ${id + 1} ${id === 0 ? 'crocodile' : 'mouse'} preview: ${outfit.hat} gorro, ${outfit.apron} delantal`} className="h-[210px] w-full sm:h-[330px]">
+  return <div role="img" aria-label={`Cocinero ${id + 1} (${id === 0 ? 'cocodrilo' : 'ratón'}): gorro ${outfit.hat}, delantal ${outfit.apron}`} className="h-[210px] w-full sm:h-[330px]">
     <PreviewBoundary><Canvas orthographic frameloop="demand" dpr={[1, 1.5]} camera={{ position: [2, 2.1, 7], zoom: 100, near: .1, far: 30 }} gl={{ antialias: true, alpha: true }} fallback={<p className="p-5 text-paper">La vista previa 3D necesita WebGL. Tus colores se aplican igualmente.</p>}>
       <ambientLight intensity={1.3} /><hemisphereLight args={['#FFF2D7', '#526579', 1.2]} />
       <directionalLight position={[-3, 5, 6]} intensity={2.5} /><directionalLight position={[4, 2, -3]} intensity={1.4} color="#F0AB70" />

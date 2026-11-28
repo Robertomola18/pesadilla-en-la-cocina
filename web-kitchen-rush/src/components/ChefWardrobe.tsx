@@ -11,11 +11,11 @@ interface OutfitPickerProps { outfit: ChefOutfit; onChange: (part: OutfitPart, c
 /** Labeled, keyboard-accessible palettes; selected state never depends on color alone. */
 export function OutfitPicker({ outfit, onChange }: OutfitPickerProps) {
   return <div className="space-y-5">{(['hat', 'apron'] as const).map(part => <fieldset key={part}>
-    <legend className="mb-2 flex w-full items-center justify-between gap-3"><span className="font-display text-xl">{part === 'hat' ? 'Chef’s hat' : 'Delantal'}</span><span className="text-xs font-extrabold text-ink/60">{outfitColor(outfit[part]).name}</span></legend>
+    <legend className="mb-2 flex w-full items-center justify-between gap-3"><span className="font-display text-xl">{part === 'hat' ? 'Sombrero de chef' : 'Delantal'}</span><span className="text-xs font-extrabold text-ink/60">{outfitColor(outfit[part]).name}</span></legend>
     <RadioGroup aria-label={part === 'hat' ? 'Color del gorro' : 'Color del delantal'} value={outfit[part]} onValueChange={color => { if (isOutfitColor(color)) onChange(part, color); }} className="grid grid-cols-6 gap-1.5 max-[359px]:grid-cols-3">
       {OUTFIT_COLORS.map(color => <label key={color.id} className="flex cursor-pointer flex-col items-center gap-1.5">
         <span className="relative flex size-11 items-center justify-center">
-          <RadioGroupItem value={color.id} aria-label={color.name} className={cn('size-11 border-2 border-ink/15 shadow-sm transition-transform duration-150 hover:scale-105 focus-visible:ring-gold focus-visible:ring-offset-paper [&>span]:hidden motion-reduce:transition-none', color.swatch, atuendo[part] === color.id && 'border-ink ring-2 ring-ink ring-offset-2 ring-offset-paper')} />
+          <RadioGroupItem value={color.id} aria-label={color.name} className={cn('size-11 border-2 border-ink/15 shadow-sm transition-transform duration-150 hover:scale-105 focus-visible:ring-gold focus-visible:ring-offset-paper [&>span]:hidden motion-reduce:transition-none', color.swatch, outfit[part] === color.id && 'border-ink ring-2 ring-ink ring-offset-2 ring-offset-paper')} />
           {outfit[part] === color.id && <Check aria-hidden="true" className={cn('pointer-events-none absolute size-5', color.id === 'tomato' || color.id === 'dusk' ? 'text-paper' : 'text-ink')} strokeWidth={3} />}
         </span><span className="text-[10px] font-extrabold text-ink/75">{color.name}</span>
       </label>)}
@@ -42,14 +42,14 @@ export function ChefWardrobe({ className }: { className?: string }) {
         </label>)}
       </RadioGroup>
       <div className="grid gap-5 sm:grid-cols-[.85fr_1fr]">
-        <section className="relative overflow-hidden rounded-2xl border border-ink/10 bg-teal" aria-label="Vista previa del atuendo">
+        <section className="relative overflow-hidden rounded-2xl border border-ink/10 bg-teal" aria-label="Vista previa del outfit">
           <div className="absolute left-4 top-3 flex items-center gap-1.5 text-[10px] font-extrabold tracking-widest text-paper/70"><ChefHat className="size-3.5" />COCINERO {player + 1}</div>
           {open && <ChefPreview id={player} outfit={outfit} />}
           <p className="pb-3 text-center text-[10px] font-extrabold tracking-widest text-paper/65">TU ESTILO, EN LA COCINA</p>
         </section>
-        <section className="flex flex-col justify-center gap-5" aria-label={`Chef ${player + 1} atuendo`}>
+        <section className="flex flex-col justify-center gap-5" aria-label={`Atuendo del cocinero ${player + 1}`}>
           <OutfitPicker outfit={outfit} onChange={(part, color) => engine.setOutfitColor(player, part, color)} />
-          <button onClick={() => engine.resetOutfit(player)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink/15 text-sm font-extrabold text-ink/65 hover:bg-ink/5"><RotateCcw className="size-4" />Reset Cocinero {player + 1} colors</button>
+          <button onClick={() => engine.resetOutfit(player)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink/15 text-sm font-extrabold text-ink/65 hover:bg-ink/5"><RotateCcw className="size-4" />Restablecer colores del cocinero {player + 1}</button>
           <p className="text-xs font-bold leading-relaxed text-ink/60">Tu número de jugador, pañuelo y cinta del gorro no cambian, para que tu compañero siempre te reconozca.</p>
         </section>
       </div>

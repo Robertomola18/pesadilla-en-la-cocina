@@ -24,7 +24,7 @@ export const CapitalWarningBanner = memo(function CapitalWarningBanner({ warning
     </div>
     <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-xl bg-paper px-3 py-2 text-ink sm:flex-row sm:items-center sm:gap-3">
       <div className="min-w-0 flex-1 text-[11px] leading-snug sm:text-xs">
-        <p className="font-extrabold tabular-nums" data-testid="capital-warning-balance">Cash {money(cash)} · {closed ? 'Gastos del día' : 'Gastos de cierre'} {money(bills)}</p>
+        <p className="font-extrabold tabular-nums" data-testid="capital-warning-balance">Efectivo {money(cash)} · {closed ? 'Gastos del día' : 'Gastos de cierre'} {money(bills)}</p>
         <p>{closing ? instruction : `Conserva {money(reserve)}: wages, rent${debtPayment > 0 ? ', devolución' : ''} + 30 $ de ingredientes.`}</p>
         {!closing && <p className="mt-0.5 text-ink/75">{instruction}</p>}
       </div>
