@@ -10,5 +10,11 @@ services:
       - /mnt/nas_backups/Pesadilla:/app/nas
     tmpfs:
       - /dev/shm/pesadilla_data:size=16m,mode=700,uid=1000,gid=1000
+      - /tmp:size=16m
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     stop_signal: SIGTERM
     stop_grace_period: 20s

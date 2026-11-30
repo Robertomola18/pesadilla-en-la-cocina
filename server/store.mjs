@@ -66,25 +66,39 @@ function validateName(name) {
   if (!USERNAME.test(name)) throw new Error('El usuario solo puede usar letras minúsculas, números, guion y guion bajo.');
 }
 
+const COMMON_PASSWORDS = new Set([
+  '12345678', '123456789', '1234567890', 'password', 'password1', 'contrasena',
+  'contraseña', 'qwertyui', 'qwerty123', 'abc12345', '123456789a', 'iloveyou',
+  'admin123', 'welcome1', 'letmein1', 'football', 'monkey123', 'dragon123',
+]);
+
+function validatePassword(password) {
+  if (!password) throw new Error('La contraseña no puede estar vacía.');
+  if (password.length < 12) throw new Error('La contraseña debe tener al menos 12 caracteres.');
+  if (password.length > 128) throw new Error('La contraseña es demasiado larga.');
+  if (COMMON_PASSWORDS.has(password.toLowerCase())) throw new Error('Esa contraseña es demasiado común.');
+}
+
 export function addUser(name, password) {
   validateName(name);
-  if (!password || password.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+  validatePassword(password);
   const users = loadUsers();
   if (users.some(user => user.username === name)) throw new Error('Ese usuario ya existe.');
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = crypto.scryptSync(password, salt, 64).toString('hex');
-  users.push({ username: name, salt, hash });
+  users.push({ username: name, salt, hash, version: 0 });
   saveUsers(users);
 }
 
 export function changePassword(name, password) {
   validateName(name);
-  if (!password || password.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+  validatePassword(password);
   const users = loadUsers();
   const user = users.find(item => item.username === name);
   if (!user) throw new Error('Ese usuario no existe.');
   user.salt = crypto.randomBytes(16).toString('hex');
   user.hash = crypto.scryptSync(password, user.salt, 64).toString('hex');
+  user.version = (user.version || 0) + 1;
   saveUsers(users);
 }
 
@@ -103,20 +117,53 @@ export function sessionSecret() {
   return fs.readFileSync(SECRET_FILE, 'utf8').trim();
 }
 
-const signature = username => crypto.createHmac('sha256', sessionSecret()).update(username).digest('hex');
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+const signature = payload => crypto.createHmac('sha256', sessionSecret()).update(payload).digest('hex');
+
+function userVersion(name) {
+  const user = loadUsers().find(item => item.username === name);
+  return user ? (user.version || 0) : null;
+}
+
+export function bumpSessionVersion(name) {
+  const users = loadUsers();
+  const user = users.find(item => item.username === name);
+  if (!user) return;
+  user.version = (user.version || 0) + 1;
+  saveUsers(users);
+}
 
 export function signSession(username) {
-  return `${username}.${signature(username)}`;
+  const version = userVersion(username);
+  if (version === null) throw new Error('Ese usuario no existe.');
+  const payload = Buffer.from(JSON.stringify({
+    u: username,
+    v: version,
+    exp: Date.now() + SESSION_TTL_MS,
+    jti: crypto.randomBytes(12).toString('hex'),
+  })).toString('base64url');
+  return `${payload}.${signature(payload)}`;
 }
 
 export function readSession(cookieHeader = '') {
   const match = cookieHeader.match(/(?:^|;\s*)pesadilla_session=([^;]+)/);
   if (!match) return null;
-  const [username, mac] = decodeURIComponent(match[1]).split('.');
-  if (!username || !mac || !USERNAME.test(username)) return null;
-  const expected = signature(username);
+  const token = decodeURIComponent(match[1]);
+  const dot = token.lastIndexOf('.');
+  if (dot < 1) return null;
+  const payload = token.slice(0, dot);
+  const mac = token.slice(dot + 1);
+  const expected = signature(payload);
   if (mac.length !== expected.length) return null;
-  return crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected)) ? username : null;
+  if (!crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return null;
+  let data;
+  try { data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); } catch { return null; }
+  if (!data || typeof data.u !== 'string' || !USERNAME.test(data.u)) return null;
+  if (!Number.isFinite(data.exp) || data.exp < Date.now()) return null;
+  const version = userVersion(data.u);
+  if (version === null || version !== (Number.isFinite(data.v) ? data.v : 0)) return null;
+  return data.u;
 }
 
 export function readSave(username) {
@@ -128,4 +175,32 @@ export function readSave(username) {
 export function writeSave(username, data) {
   validateName(username);
   atomicWrite(path.join(SAVES_DIR, `${username}.json`), data);
+}
+
+export function pauseActiveSaves(now = Date.now()) {
+  ensureDirs();
+  let changed = 0;
+  for (const file of fs.readdirSync(SAVES_DIR)) {
+    if (!file.endsWith('.json')) continue;
+    const target = path.join(SAVES_DIR, file);
+    try {
+      const state = JSON.parse(fs.readFileSync(target, 'utf8'));
+      if (!state || typeof state !== 'object' || state.phase !== 'service' || state.isPaused) continue;
+      state.isPaused = true;
+      state.lastActiveAt = now;
+      atomicWrite(target, JSON.stringify(state));
+      changed += 1;
+    } catch {}
+  }
+  return changed;
+}
+
+export function writeActivity(username, active) {
+  ensureDirs();
+  const file = path.join(DATA_DIR, 'idlestop.json');
+  if (!active) {
+    try { fs.rmSync(file, { force: true }); } catch {}
+    return;
+  }
+  atomicWrite(file, JSON.stringify({ username, at: Date.now() }));
 }
