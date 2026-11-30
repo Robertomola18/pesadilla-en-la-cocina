@@ -6,8 +6,8 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      - /home/orangepi/backups/pesadilla:/app/backups
-      - /mnt/nas_backups/Pesadilla:/app/nas
+      - ${PESADILLA_BACKUP_DIR:-./backups}:/app/backups
+      - ${PESADILLA_NAS_DIR:-./nas}:/app/nas
     tmpfs:
       - /dev/shm/pesadilla_data:size=16m,mode=700,uid=1000,gid=1000
       - /tmp:size=16m

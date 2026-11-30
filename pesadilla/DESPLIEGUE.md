@@ -6,15 +6,15 @@
 - Aplicación: `web-kitchen-rush/`
 - Servidor incluido: sirve la build estática, `/health`, `/api/me`, `/api/save` y `/login`.
 
-## Orange Pi
+## Servidor
 
 - Contenedor: `rsilva_pesadilla`, puerto interno 3000.
 - Ruta pública: `/pesadilla/`, acceso inicial `/go/pesadilla?to=/pesadilla/`.
 - Datos en RAM: `/dev/shm/pesadilla_data/`.
-- Copia local: `/home/orangepi/backups/pesadilla/`.
-- Copia NAS: `/mnt/nas_backups/Pesadilla/` mediante `nas-control ensure drop`.
-- Autoapagado: `/home/orangepi/pesadilla_idlestop.py`, añadido a `idlestop_all.sh`.
-- Sin cambios en firewall, SANE, Nexo/C3 ni en `/usr/local/bin/hub_idlestop.py`.
+- Copia local: directorio indicado en `PESADILLA_BACKUP_DIR` (por defecto `./backups`).
+- Copia NAS: directorio indicado en `PESADILLA_NAS_DIR` (por defecto `./nas`).
+- Autoapagado: script del servidor `pesadilla_idlestop.py`, añadido a `idlestop_all.sh`.
+- Sin cambios en firewall, SANE, Nexo/C3 ni en el `hub_idlestop` del sistema.
 
 ## Verificación mínima
 
