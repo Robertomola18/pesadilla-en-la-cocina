@@ -71,13 +71,15 @@ function limited(ip) {
 
 const authStyle = `body{margin:0;min-height:100vh;display:grid;place-items:center;background:#132f2c;color:#20342f;font-family:system-ui,sans-serif}.card{width:min(92vw,380px);padding:28px;border-radius:24px;background:#fbf4e6;box-shadow:0 18px 50px #0006}h1{margin:0 0 6px;font-size:26px}p{margin:0 0 20px;color:#5a6b64}label{display:block;margin:12px 0 5px;font-weight:700}input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #b9c4bd;border-radius:12px;font-size:16px}button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:12px;background:#c9553f;color:white;font-weight:800;font-size:16px;cursor:pointer}.error{margin-top:14px;color:#a33222;font-weight:700}.alt{margin:18px 0 0;text-align:center;font-size:14px}a{color:#a33222;font-weight:700}`;
 
+const ALLOW_REGISTRATION = process.env.PESADILLA_ALLOW_REGISTRATION === '1';
+
 function loginPage(error = '') {
   const notice = error ? `<p class="error">${error}</p>` : '';
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Acceder · Pesadilla en la Cocina</title>
 <style>${authStyle}</style>
-</head><body><main class="card"><h1>Pesadilla en la Cocina</h1><p>Entra para continuar con tu restaurante.</p><form method="post" action="${BASE}login"><label for="usuario">Usuario</label><input id="usuario" name="usuario" autocomplete="username" required><label for="clave">Contraseña</label><input id="clave" name="clave" type="password" autocomplete="current-password" required><button type="submit">Entrar</button>${notice}</form><p class="alt">¿No tienes cuenta? <a href="${BASE}login?registro=1">Regístrate</a>.</p></main></body></html>`;
+</head><body><main class="card"><h1>Pesadilla en la Cocina</h1><p>Entra para continuar con tu restaurante.</p><form method="post" action="${BASE}login"><label for="usuario">Usuario</label><input id="usuario" name="usuario" autocomplete="username" required><label for="clave">Contraseña</label><input id="clave" name="clave" type="password" autocomplete="current-password" required><button type="submit">Entrar</button>${notice}</form>${ALLOW_REGISTRATION ? `<p class="alt">¿No tienes cuenta? <a href="${BASE}login?registro=1">Regístrate</a>.</p>` : ''}</main></body></html>`;
 }
 
 function registerPage(error = '') {
@@ -111,11 +113,13 @@ function sameOrigin(req) {
 async function handleLogin(req, res, ip) {
   if (req.method === 'GET') {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-    return html(res, 200, url.searchParams.has('registro') ? registerPage() : loginPage());
+    const wantRegister = url.searchParams.has('registro') && ALLOW_REGISTRATION;
+    return html(res, 200, wantRegister ? registerPage() : loginPage());
   }
   if (req.method !== 'POST') return send(res, 405, 'Método no permitido');
   const params = new URLSearchParams(await readBody(req));
   if (params.has('registro')) {
+    if (!ALLOW_REGISTRATION) return html(res, 403, loginPage('El registro está desactivado.'));
     const username = (params.get('usuario') || '').toLowerCase().trim();
     const password = params.get('clave') || '';
     if (password !== (params.get('confirmar') || '')) return html(res, 400, registerPage('Las contraseñas no coinciden.'));

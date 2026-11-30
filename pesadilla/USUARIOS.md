@@ -1,6 +1,6 @@
 # Usuarios
 
-El acceso a `/pesadilla/` requiere usuario y contraseña. No hay registro público: los usuarios se crean desde el servidor con la CLI del servidor.
+El acceso a `/pesadilla/` requiere usuario y contraseña. Por defecto no hay registro público (`PESADILLA_ALLOW_REGISTRATION=0`): los usuarios se crean desde el servidor con la CLI. Solo con `PESADILLA_ALLOW_REGISTRATION=1` se muestra el enlace de registro.
 
 - Archivo activo: `/dev/shm/pesadilla_data/users.json`.
 - Copias: en los directorios `PESADILLA_LOCAL_BACKUP` y `PESADILLA_NAS_BACKUP`.
